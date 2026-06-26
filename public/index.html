@@ -44,9 +44,9 @@
     <!-- Main Content Panel -->
     <div class="app-content">
       <header class="app-header">
-        <div class="header-meta">
-          <h2>Orchestration Chat</h2>
-          <span id="session-display">Session: None</span>
+        <div class="header-tabs">
+          <button id="btn-tab-chat" class="header-tab-btn active" onclick="switchTab('chat')">CHAT PANEL</button>
+          <button id="btn-tab-map" class="header-tab-btn" onclick="switchTab('map')">SWARM MINDTREE</button>
         </div>
         
         <div id="agent-selector" class="agent-selector">
@@ -57,7 +57,36 @@
         </div>
       </header>
       
-      <main id="chat-container" class="chat-main" aria-live="polite"></main>
+      <!-- Tab panels -->
+      <div id="chat-view" class="tab-panel active-panel">
+        <main id="chat-container" class="chat-main" aria-live="polite"></main>
+      </div>
+
+      <div id="map-view" class="tab-panel">
+        <div class="canvas-container">
+          <canvas id="mindtree-canvas"></canvas>
+          
+          <!-- Glassmorphic Map Detail overlay panel -->
+          <div id="map-details-card" class="glass-overlay-card">
+            <div class="card-header">
+              <h3 id="details-title">Swarm Brain</h3>
+              <span id="details-role">SYSTEM MAP</span>
+            </div>
+            <div class="card-body">
+              <div class="status-indicator">
+                <span class="status-label">Status:</span>
+                <span id="details-status" class="status-val">Active Sync</span>
+              </div>
+              <div class="task-section">
+                <span class="task-label">Active Capabilities:</span>
+                <ul id="details-tasks" class="task-list">
+                  <li>Select any node in the mindtree to analyze its tasks and active pipeline states.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
       
       <footer class="app-footer">
         <div id="console-toggle" class="console-toggle" onclick="toggleConsole()">▼ Console Logs Drawer</div>
@@ -110,10 +139,20 @@
                 if (['developer', 'architect', 'designer', 'tester'].includes(dotAgent)) {
                   setAgentActive(dotAgent);
                 }
+                
+                // Trigger pulse animation on Mindtree
+                if (mindtreeInstance) {
+                  const mapAgent = agent === 'reviewer' ? 'reviewer' : agent;
+                  mindtreeInstance.triggerPulseAnimation(mapAgent);
+                }
               }
             } else if (data.message.includes('✅ EXECUTION STATUS') || data.message.includes('Swarm execution failed')) {
               clearActiveAgents();
               removeThinkingMessage();
+              
+              if (mindtreeInstance) {
+                mindtreeInstance.stopAllActivity();
+              }
             }
           }
         } catch (e) {
@@ -317,6 +356,31 @@
       }
     }
     
+    function switchTab(tabId) {
+      document.querySelectorAll('.header-tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active-panel'));
+      
+      if (tabId === 'chat') {
+        document.getElementById('btn-tab-chat').classList.add('active');
+        document.getElementById('chat-view').classList.add('active-panel');
+      } else {
+        document.getElementById('btn-tab-map').classList.add('active');
+        document.getElementById('map-view').classList.add('active-panel');
+        if (mindtreeInstance) {
+          mindtreeInstance.width = mindtreeInstance.canvas.clientWidth;
+          mindtreeInstance.height = mindtreeInstance.canvas.clientHeight;
+          mindtreeInstance.canvas.width = mindtreeInstance.width;
+          mindtreeInstance.canvas.height = mindtreeInstance.height;
+          mindtreeInstance.starfield.resize(mindtreeInstance.width, mindtreeInstance.height);
+        }
+      }
+    }
+    
+    let mindtreeInstance = null;
+    window.addEventListener('DOMContentLoaded', () => {
+      mindtreeInstance = new SwarmMindtree('mindtree-canvas');
+    });
+    
     // Initialize
     document.getElementById('message-input').addEventListener('keypress', (e) => {
       if (e.key === 'Enter') {
@@ -326,5 +390,6 @@
     
     addLog('System initialized. Waiting for instructions.', 'system');
   </script>
+  <script src="/js/mindtree.js"></script>
 </body>
 </html>
