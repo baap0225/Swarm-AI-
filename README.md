@@ -75,21 +75,30 @@ Now, open your terminal in **any project folder** (e.g. `C:\Users\shiva\Desktop\
 
 ## 🤖 The Swarm Architecture
 
-The orchestrator spawns a team of three collaborative agents that work in a sequential pipeline:
+The orchestrator spawns a collaborative team of five agents that execute a dynamically-routed 7-phase pipeline:
 
 ```mermaid
 graph TD
-    User([User Goal]) --> |1. Analyze & Plan| Arc[Architect Agent]
-    Arc --> |Creates architecture.md| Dev[Developer Agent]
-    Dev --> |2. Implement Code| Rev[Reviewer Agent]
-    Rev --> |3. QA Audit & review.md| Dev2[Developer Agent]
-    Dev2 --> |4. Bug Fixes / Finish| Output([Working Codebase])
+    User([User Goal]) --> |1. Plan| Arc[Architect Agent]
+    Arc --> |Creates architecture.md| Des[Designer Agent]
+    Arc --> |No UI needed| Dev[Developer Agent]
+    Des --> |2. Design CSS & Tokens| Dev
+    Dev --> |3. Implement Code| Test[Tester Agent]
+    Dev --> |No tests needed| Rev[Reviewer Agent]
+    Test --> |4. Run Auto Tests| Rev
+    Rev --> |5. QA Audit & review.md| Dev2[Developer Agent]
+    Dev2 --> |6. Bug Fixes & Refinement| Test2[Tester Agent]
+    Dev2 --> |No tests needed| Output([Working Codebase])
+    Test2 --> |7. Final Test Run| Output
 ```
 
 1.  **Senior Systems Architect** (`gemini-2.5-pro`): Analyzes requirements and outputs a detailed `architecture.md` specification without writing code.
-2.  **Expert Full-Stack Developer** (`gemini-2.5-flash`): Reads the spec and writes full, working code files to the workspace.
-3.  **Senior Reviewer** (`gemini-2.5-flash`): Inspects written files and outputs a quality report (`review.md`).
-4.  **Developer Iteration**: Fixes any bugs or action items raised by the reviewer.
+2.  **Senior UI/UX Designer** (`deepseek-chat`): Dynamically invoked if UI/UX needs exist. Creates HSL design systems, variables, and writes CSS rules to `index.css`/`app.css` and notes to `DESIGN_NOTES.md`.
+3.  **Expert Full-Stack Developer** (`deepseek-chat`): Reads the specs and design rules, then implements all markup, logic, and code.
+4.  **Expert QA & Test Engineer** (`deepseek-chat`): Dynamically invoked if tests are requested. Writes Jest/automated test suites and runs them locally in the shell.
+5.  **Senior Reviewer** (`deepseek-chat`): Inspects all generated code, styling, and test coverage to output a quality audit (`review.md`).
+6.  **Developer Iteration**: Addresses all issues from `review.md` and runs final bug fixes.
+7.  **Final QA Verification**: Re-runs all test suites to confirm green status.
 
 ---
 
