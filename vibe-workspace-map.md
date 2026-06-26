@@ -1,0 +1,27 @@
+# Workspace map
+
+- .dockerignore
+- .env
+- architecture.md
+- bin/
+- bin\vibe-swarm.js
+- bin\vibe-ui.js
+- Dockerfile
+- index.js
+- index.test.js
+- local_memory.py
+- package-lock.json
+- package.json
+- plan.md
+- prompts/
+- prompts\architect.md
+- prompts\developer.md
+- prompts\reviewer.md
+- README.md
+- RUNME.md
+- server.js
+- sys-monitor.js
+- tasks.json
+- tsconfig.json
+- vibe-workspace-map.md
+- vibe.ts

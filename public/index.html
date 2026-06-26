@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🤖 Swarm Orchestration Hub</title>
+  <!-- Link external stylesheet -->
+  <link rel="stylesheet" href="/css/app.css">
+  <!-- Include marked.js for markdown rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- Left Status Sidebar -->
+    <aside class="app-sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">S</div>
+        <div class="brand-title">Swarm Hub</div>
+      </div>
+      
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Agent Status</div>
+        <div class="agent-status-list">
+          <div class="agent-status-item">
+            <div class="status-dot dev-dot" id="dot-developer"></div>
+            <span class="agent-status-name">developer</span>
+          </div>
+          <div class="agent-status-item">
+            <div class="status-dot arch-dot" id="dot-architect"></div>
+            <span class="agent-status-name">architect</span>
+          </div>
+          <div class="agent-status-item">
+            <div class="status-dot design-dot" id="dot-designer"></div>
+            <span class="agent-status-name">designer</span>
+          </div>
+          <div class="agent-status-item">
+            <div class="status-dot test-dot" id="dot-tester"></div>
+            <span class="agent-status-name">tester</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+    
+    <!-- Main Content Panel -->
+    <div class="app-content">
+      <header class="app-header">
+        <div class="header-meta">
+          <h2>Orchestration Chat</h2>
+          <span id="session-display">Session: None</span>
+        </div>
+        
+        <div id="agent-selector" class="agent-selector">
+          <button id="btn-developer" class="agent-btn dev-btn active" onclick="setAgent('developer')">Developer</button>
+          <button id="btn-architect" class="agent-btn arch-btn" onclick="setAgent('architect')">Architect</button>
+          <button id="btn-designer" class="agent-btn design-btn" onclick="setAgent('designer')">Designer</button>
+          <button id="btn-tester" class="agent-btn test-btn" onclick="setAgent('tester')">Tester</button>
+        </div>
+      </header>
+      
+      <main id="chat-container" class="chat-main" aria-live="polite"></main>
+      
+      <footer class="app-footer">
+        <div id="console-toggle" class="console-toggle" onclick="toggleConsole()">▼ Console Logs Drawer</div>
+        <div id="console-drawer"></div>
+        
+        <div id="input-container" class="chat-input-form">
+          <input type="text" id="message-input" placeholder="Ask your agent squad to build something..." autocomplete="off" aria-label="Message input">
+          <button id="send-button" onclick="sendMessage()" aria-label="Send message">Send</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    let currentSessionId = null;
+    let eventSource = null;
+    let currentAgent = 'developer';
+    
+    function connectSSE() {
+      if (eventSource) {
+        eventSource.close();
+      }
+      
+      if (!currentSessionId) return;
+      
+      eventSource = new EventSource(`/api/chat/stream/${currentSessionId}`);
+      
+      eventSource.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          
+          if (data.type === 'init') {
+            currentSessionId = data.session.id;
+            document.getElementById('session-display').textContent = 'Session: ' + currentSessionId;
+            document.getElementById('chat-container').innerHTML = '';
+            data.session.messages.forEach(renderMessage);
+          } 
+          else if (data.type === 'chat') {
+            renderMessage(data.message);
+          }
+          else if (data.type === 'log') {
+            addLog(data.message);
+            
+            // Parse agent activity states in real-time from logs
+            if (data.message.includes('[AGENT] start') || data.message.includes('[TASK]  start')) {
+              const match = data.message.match(/agent=(\w+)/);
+              if (match) {
+                const agent = match[1];
+                const dotAgent = agent === 'reviewer' ? 'developer' : agent;
+                if (['developer', 'architect', 'designer', 'tester'].includes(dotAgent)) {
+                  setAgentActive(dotAgent);
+                }
+              }
+            } else if (data.message.includes('✅ EXECUTION STATUS') || data.message.includes('Swarm execution failed')) {
+              clearActiveAgents();
+              removeThinkingMessage();
+            }
+          }
+        } catch (e) {
+          addLog(`Error parsing SSE data: ${e.message}`, 'error');
+        }
+      };
+      
+      eventSource.onerror = () => {
+        addLog('SSE connection error - reconnecting...', 'error');
+        setTimeout(connectSSE, 3000);
+      };
+    }
+    
+    function escapeHtml(text) {
+      if (!text) return '';
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function setAgentActive(agentName) {
+      document.querySelectorAll('.status-dot').forEach(dot => dot.classList.remove('active'));
+      const targetDot = document.getElementById(`dot-${agentName}`);
+      if (targetDot) {
+        targetDot.classList.add('active');
+      }
+      
+      const cleanAgentName = agentName.charAt(0).toUpperCase() + agentName.slice(1);
+      showThinkingMessage(agentName, `${cleanAgentName} is orchestrating files...`);
+    }
+
+    function clearActiveAgents() {
+      document.querySelectorAll('.status-dot').forEach(dot => dot.classList.remove('active'));
+    }
+
+    function showThinkingMessage(agentRole, text = 'Swarm starting up...') {
+      const container = document.getElementById('chat-container');
+      let thinkingDiv = document.getElementById('thinking-message');
+      
+      if (!thinkingDiv) {
+        thinkingDiv = document.createElement('div');
+        thinkingDiv.id = 'thinking-message';
+        thinkingDiv.className = 'message-wrapper agent-wrapper thinking-wrapper';
+        container.appendChild(thinkingDiv);
+      }
+      
+      const roleName = agentRole || 'developer';
+      const shortLabel = roleName.substring(0, 3).toUpperCase();
+      
+      thinkingDiv.innerHTML = `
+        <div class="avatar ${roleName}-avatar thinking-avatar" title="${roleName}">${shortLabel}</div>
+        <div class="message ${roleName}-message thinking-bubble">
+          <div class="thinking-dots">
+            <span></span><span></span><span></span>
+          </div>
+          <span class="thinking-text">${text}</span>
+        </div>
+      `;
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function removeThinkingMessage() {
+      const thinkingDiv = document.getElementById('thinking-message');
+      if (thinkingDiv) {
+        thinkingDiv.remove();
+      }
+    }
+    
+    function renderMessage(message) {
+      const container = document.getElementById('chat-container');
+      
+      if (document.getElementById(`msg-${message.id}`)) return;
+
+      removeThinkingMessage();
+      clearActiveAgents();
+
+      if (message.role === 'system') {
+        const msgDiv = document.createElement('div');
+        msgDiv.id = `msg-${message.id}`;
+        msgDiv.className = 'system-message';
+        msgDiv.textContent = message.content;
+        container.appendChild(msgDiv);
+      } else {
+        const wrapper = document.createElement('div');
+        wrapper.id = `msg-${message.id}`;
+        wrapper.className = `message-wrapper ${message.role === 'user' ? 'user-wrapper' : 'agent-wrapper'}`;
+
+        const isUser = message.role === 'user';
+        const roleName = isUser ? 'user' : message.role;
+        const shortLabel = isUser ? 'U' : message.role.substring(0, 3).toUpperCase();
+
+        const formattedContent = (isUser || typeof marked === 'undefined')
+          ? escapeHtml(message.content).replace(/\n/g, '<br>')
+          : marked.parse(message.content);
+
+        wrapper.innerHTML = `
+          <div class="avatar ${roleName}-avatar" title="${roleName}">${shortLabel}</div>
+          <div class="message ${roleName}-message">${formattedContent}</div>
+        `;
+
+        container.appendChild(wrapper);
+      }
+      container.scrollTop = container.scrollHeight;
+    }
+    
+    function sendMessage() {
+      const input = document.getElementById('message-input');
+      const message = input.value.trim();
+      
+      if (message) {
+        if (!currentSessionId) {
+          currentSessionId = 'session-' + Math.random().toString(36).substring(2, 15);
+          connectSSE();
+        }
+
+        addLog(`User submitted query: "${message}"`, 'system');
+        
+        // Immediately show loading indicator
+        showThinkingMessage(currentAgent, 'Deploying agent squad...');
+        setAgentActive(currentAgent);
+
+        fetch('/api/chat', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            sessionId: currentSessionId,
+            message: message,
+            agentType: currentAgent
+          }),
+        })
+        .then(response => {
+          if (!response.ok) throw new Error(`HTTP error ${response.status}`);
+          return response.json();
+        })
+        .then(data => {
+          currentSessionId = data.sessionId;
+          document.getElementById('session-display').textContent = 'Session: ' + currentSessionId;
+          input.value = '';
+        })
+        .catch(error => {
+          addLog(`Error sending message: ${error.message}`, 'error');
+          removeThinkingMessage();
+          clearActiveAgents();
+        });
+      }
+    }
+    
+    function setAgent(agent) {
+      currentAgent = agent;
+      document.querySelectorAll('.agent-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`btn-${agent}`).classList.add('active');
+
+      if (currentSessionId) {
+        fetch(`/api/chat/${currentSessionId}/agent`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ agentType: agent }),
+        })
+        .catch(error => {
+          addLog(`Error setting agent: ${error.message}`, 'error');
+        });
+      }
+      addLog(`Switched target agent to: ${agent.toUpperCase()}`, 'system');
+    }
+    
+    function addLog(message, type = 'info') {
+      const consoleDrawer = document.getElementById('console-drawer');
+      const logEntry = document.createElement('div');
+      logEntry.classList.add('log-entry');
+      
+      const timestamp = new Date().toISOString().split('T')[1].split('.')[0];
+      logEntry.innerHTML = `<span class="timestamp">[${timestamp}]</span> ${message}`;
+      
+      if (type === 'error') {
+        logEntry.style.color = '#ef4444';
+      } else if (type === 'system') {
+        logEntry.style.color = '#60a5fa';
+      }
+      
+      consoleDrawer.appendChild(logEntry);
+      consoleDrawer.scrollTop = consoleDrawer.scrollHeight;
+    }
+    
+    function toggleConsole() {
+      const drawer = document.getElementById('console-drawer');
+      const toggle = document.getElementById('console-toggle');
+      
+      if (drawer.style.display === 'block') {
+        drawer.style.display = 'none';
+        toggle.textContent = '▼ Console Logs Drawer';
+      } else {
+        drawer.style.display = 'block';
+        toggle.textContent = '▲ Console Logs Drawer';
+      }
+    }
+    
+    // Initialize
+    document.getElementById('message-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        sendMessage();
+      }
+    });
+    
+    addLog('System initialized. Waiting for instructions.', 'system');
+  </script>
+</body>
+</html>
