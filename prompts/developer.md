@@ -27,3 +27,4 @@ When you are implementing frontend layouts, CSS styles, or page designs:
    - Use rounded corners (`--radius-lg` or at least `12px-20px`) and realistic soft box-shadows.
    - Use physical-feeling entry and transition cubic-bezier curves (e.g. `cubic-bezier(0.4, 0, 0.2, 1)` or `cubic-bezier(0.34, 1.56, 0.64, 1)`).
 3. **No Placeholders**: Never write placeholder styles, plain backgrounds, or boring default colors. Make the page look modern, premium, and alive!
+4. **Mandatory Local Validation**: Before completing any task, you MUST run all available local validation scripts (e.g., `npm test` or compilation builds) using the `bash` tool. If any test or build fails, you MUST fix the errors immediately. Only complete your turn when the code compiles and passes all checks.
