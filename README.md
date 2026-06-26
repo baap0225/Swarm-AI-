@@ -129,7 +129,7 @@ smag "Build a user login API" --memory
 ```
 
 ### 2. Store Your Preferences
-Use the [local_memory.py](file:///c:/Users/shiva/OneDrive/Documents/vibe-workspace/local_memory.py) CLI helper to add guidelines:
+Use the [local_memory.py](./local_memory.py) CLI helper to add guidelines:
 ```bash
 # Add coding preference
 python local_memory.py add "Always write TypeScript instead of JavaScript"
@@ -151,7 +151,7 @@ Whenever you launch `smag` or `vibe-ui` with a goal or task list, the orchestrat
 To get the best possible agent output while minimizing Gemini API cost and token usage:
 
 ### 1. Use the Task dependency graph (`tasks.json`)
-Running agents with a generic open-ended goal requires the coordinator to plan dynamically, leading to more LLM thinking steps and token consumption. By declaring exact tasks in [tasks.json](file:///c:/Users/shiva/OneDrive/Documents/vibe-workspace/tasks.json), you skip the planning step entirely, saving input tokens.
+Running agents with a generic open-ended goal requires the coordinator to plan dynamically, leading to more LLM thinking steps and token consumption. By declaring exact tasks in [tasks.json](./tasks.json), you skip the planning step entirely, saving input tokens.
 
 ### 2. Optimize Agent Model Selection
 *   **Pro Model for Planning**: Use `gemini-2.5-pro` only for the **Architect** role. Planning requires high intelligence and logic, where a smarter model prevents downstream code-generation mistakes.
@@ -166,7 +166,7 @@ In `vibe.ts`, limit the `maxTurns` property for each agent:
 This prevents agents from entering infinite debugging loops, saving you from runaway token consumption.
 
 ### 4. Provide Specific Expected Outputs
-By filling out the `expected_output` fields in your [tasks.json](file:///c:/Users/shiva/OneDrive/Documents/vibe-workspace/tasks.json), you guide the model to output exactly what is needed (e.g., *"A markdown table summarizing test coverage"*), reducing verbose chit-chat.
+By filling out the `expected_output` fields in your [tasks.json](./tasks.json), you guide the model to output exactly what is needed (e.g., *"A markdown table summarizing test coverage"*), reducing verbose chit-chat.
 
 ---
 

@@ -1,5 +1,3 @@
-// Source Ref: [architecture.md#L35-L65](file:///architecture.md)
-
 /**
  * Generates a personalized greeting message.
  * @param name - The name of the person to greet.

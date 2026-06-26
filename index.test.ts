@@ -1,5 +1,3 @@
-// Source Ref: [architecture.md#L35-L65](file:///architecture.md)
-
 import { greet } from './index';
 
 describe('greet function', () => {
