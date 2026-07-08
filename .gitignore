@@ -20,3 +20,31 @@ yarn-error.log*
 # System Files
 .DS_Store
 Thumbs.db
+
+# Obsidian and Config folders
+.obsidian/
+.agents/
+
+# Binary, Document, and Media formats
+*.exe
+*.docx
+*.mp4
+*.pdf
+*.zip
+*.png
+
+# Generated Swarm outputs
+strategy.md
+marketing.md
+financials.md
+operations.md
+weekly_plan.md
+financial_model.md
+content_copy.md
+content_design.md
+product_review.md
+conflicts.md
+board_memo.md
+business.md
+swarm_outputs/
+

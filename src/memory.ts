@@ -4,7 +4,9 @@ import { join } from 'node:path';
 import { getCurrentDirname } from './utils';
 
 const execFilePromise = promisify(execFile);
-const currentDir = getCurrentDirname(import.meta.url);
+const currentDir = typeof __dirname !== 'undefined'
+  ? __dirname
+  : getCurrentDirname(new Function('return import.meta.url')());
 
 /**
  * Sanitizes input text to prevent process/argument manipulation.
@@ -21,7 +23,7 @@ function sanitizeInput(input: string): string {
  * Queries the Python-based mem0 memory vector store for contextual matches.
  * Uses non-blocking asynchronous process calls with a strict 10s execution timeout.
  */
-export async function getLocalMemoryContext(query: string): Promise<string> {
+export async function getLocalMemoryContext(query: string, userId: string = 'default_user'): Promise<string> {
   if (process.env.ENABLE_LOCAL_MEMORY !== 'true') {
     return '';
   }
@@ -29,8 +31,9 @@ export async function getLocalMemoryContext(query: string): Promise<string> {
     const scriptPath = join(currentDir, '../local_memory.py');
     const pythonCmd = process.platform === 'win32' ? 'python' : 'python3';
     const sanitized = sanitizeInput(query);
+    const sanitizedUserId = sanitizeInput(userId);
     
-    const { stdout } = await execFilePromise(pythonCmd, [scriptPath, 'get', sanitized], {
+    const { stdout } = await execFilePromise(pythonCmd, [scriptPath, 'get', sanitized, '--user_id', sanitizedUserId], {
       timeout: 10000, // 10-second timeout safety boundary
       encoding: 'utf8',
       maxBuffer: 1024 * 1024,
@@ -47,7 +50,7 @@ export async function getLocalMemoryContext(query: string): Promise<string> {
  * Records a successful execution summary into the local mem0 memory store.
  * Uses non-blocking asynchronous process calls with a strict 10s execution timeout.
  */
-export async function addLocalMemory(text: string): Promise<void> {
+export async function addLocalMemory(text: string, userId: string = 'default_user'): Promise<void> {
   if (process.env.ENABLE_LOCAL_MEMORY !== 'true') {
     return;
   }
@@ -55,8 +58,9 @@ export async function addLocalMemory(text: string): Promise<void> {
     const scriptPath = join(currentDir, '../local_memory.py');
     const pythonCmd = process.platform === 'win32' ? 'python' : 'python3';
     const sanitized = sanitizeInput(text);
+    const sanitizedUserId = sanitizeInput(userId);
     
-    await execFilePromise(pythonCmd, [scriptPath, 'add', sanitized], {
+    await execFilePromise(pythonCmd, [scriptPath, 'add', sanitized, '--user_id', sanitizedUserId], {
       timeout: 10000, // 10-second timeout safety boundary
       maxBuffer: 1024 * 1024,
     });
@@ -64,3 +68,4 @@ export async function addLocalMemory(text: string): Promise<void> {
     console.error(`Local memory record error: ${error.stderr || error.message}`);
   }
 }
+

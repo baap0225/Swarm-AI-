@@ -2,7 +2,7 @@ import './src/load-env';
 import { join } from 'node:path';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import type { OrchestratorEvent } from '@jackchen_me/open-multi-agent';
+import type { OrchestratorEvent } from './src/multi-agent';
 import { architect, developer, reviewer, designer, tester } from './src/agents';
 import { getLocalMemoryContext, addLocalMemory } from './src/memory';
 import { listWorkspaceFiles, ensureDemoArtifacts, loadTasksFromFile, normalizeTasks } from './src/utils';
@@ -10,6 +10,10 @@ import { startInteractiveChat } from './src/chat';
 import { determineModelRouting, applyModelRouting } from './src/router';
 import { RubricMiddleware, DeepAgent, runAgentWithRubric, extractRubric, shouldIncludeDesigner, shouldIncludeTester } from './src/rubric';
 export { RubricMiddleware, DeepAgent, runAgentWithRubric, extractRubric, shouldIncludeDesigner, shouldIncludeTester };
+import { ceo, cfo, cmo, coo, productReviewer, coordinator, contentDesigner, contentWriter, financialAnalyst, opsPlanner } from './src/business_agents';
+import { runParallelSwarm, buildVirtualCompanySwarm } from './src/swarm_orchestrator';
+import { formatCacheStats, parseCacheStats } from './src/cache';
+
 
 // ============================================================================
 // LOG REDIRECTION HELPERS FOR IN-PROCESS EXECUTION
@@ -107,7 +111,7 @@ export async function runVibeSession(options?: VibeSessionOptions): Promise<Vibe
   log('');
 
   // Load the framework after the fetch patch so every request is intercepted.
-  const { OpenMultiAgent } = await import('@jackchen_me/open-multi-agent');
+  const { OpenMultiAgent } = await import('./src/multi-agent/dist/index.js');
 
   const orchestrator = new OpenMultiAgent({
     defaultModel: 'deepseek/deepseek-chat',
@@ -175,6 +179,37 @@ export async function runVibeSession(options?: VibeSessionOptions): Promise<Vibe
 
   // 1. Run Smart Model Routing
   const routing = await determineModelRouting(orchestrator, queryText);
+
+  if (routing.isBusinessGoal) {
+    log("⚡ Smart Routing: Detected business strategy/launch query. Spawning C-Suite Executive Swarm...");
+    const nodes = buildVirtualCompanySwarm(queryText, {
+      ceo, cfo, cmo, coo, productReviewer, coordinator,
+      contentDesigner, contentWriter, financialAnalyst, opsPlanner
+    });
+    
+    const supervisorMap = {
+      ceo, cfo, cmo, coo
+    };
+
+    const result = await runParallelSwarm(orchestrator, nodes, supervisorMap);
+    const statsLog = formatCacheStats(parseCacheStats(result.totalTokenUsage));
+    log(statsLog);
+    
+    let productReviewContent = 'C-Suite Swarm plan executed successfully.';
+    if (existsSync('product_review.md')) {
+      productReviewContent = readFileSync('product_review.md', 'utf8');
+    }
+
+    if (result.success) {
+      await addLocalMemory(`User successfully completed C-Suite Swarm launch plan for goal: "${queryText}".`);
+    }
+
+    return {
+      success: result.success,
+      output: productReviewContent,
+      agentOutputs: { product_reviewer: productReviewContent }
+    };
+  }
 
   if (routing.isInformational) {
     let selectedModel = 'deepseek/deepseek-chat';
@@ -391,10 +426,7 @@ COMPLETENESS & ANTI-LAZY RULES:
     result = await orchestrator.runTasks(team, normalizedTasks);
   }
 
-  log("\n==========================================");
-  log(`✅ EXECUTION STATUS: ${result.success ? 'SUCCESS' : 'FAILED'}`);
-  log(`🪙 TOKENS CONSUMED: ${result.totalTokenUsage.input_tokens} In / ${result.totalTokenUsage.output_tokens} Out`);
-  log("==========================================\n");
+  log(formatCacheStats(parseCacheStats(result.totalTokenUsage)));
   
   const coordinatorOutput = result.agentResults.get('coordinator')?.output;
   const architectOutput = result.agentResults.get('architect')?.output;

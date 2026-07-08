@@ -1,4 +1,4 @@
-import type { OpenMultiAgent, AgentConfig } from '@jackchen_me/open-multi-agent';
+import type { OpenMultiAgent, AgentConfig } from './multi-agent';
 
 export interface RubricGraderOptions {
   model?: string;

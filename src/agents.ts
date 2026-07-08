@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { AgentConfig, ToolDefinition } from '@jackchen_me/open-multi-agent';
+import type { AgentConfig, ToolDefinition } from './multi-agent';
 import { z } from 'zod';
 import { getCurrentDirname } from './utils';
 import { addLocalMemory } from './memory';

@@ -1,0 +1,88 @@
+graph TB
+    %% Styling
+    classDef router fill:#1c1b29,stroke:#8052ff,stroke-width:2px,color:#fff
+    classDef ceo fill:#162447,stroke:#00d2fc,stroke-width:2.5px,color:#fff
+    classDef exec fill:#1f4068,stroke:#f0a500,stroke-width:2px,color:#fff
+    classDef coordinator fill:#3f1f40,stroke:#e43f5a,stroke-width:2px,color:#fff
+    classDef worker fill:#163426,stroke:#4e9f3d,stroke-width:1.5px,color:#fff
+    classDef gate fill:#2b2b2b,stroke:#a8a8a8,stroke-width:2px,color:#fff
+    classDef infra fill:#0f3460,stroke:#5c6e91,stroke-width:1.5px,color:#fff
+
+    %% User Entry & Routing
+    User([✉️ User Goal - CLI]) --> Router[1. Smart Router<br>DeepSeek Classifier]
+    class Router router
+
+    %% Router Split
+    Router -->|Info Query| SingleAgent[Single Agent<br>Fast Response]
+    Router -->|Coding Task| DevSwarm[Dev Swarm<br>Architect/Dev/Tester]
+    Router -->|Business Task| CEO[2. CEO<br>Gemini 2.5 Pro]
+    class CEO ceo
+    class SingleAgent,DevSwarm infra
+
+    %% CEO Strategy Generation
+    CEO -->|Writes strategy.md| ExecDrafts[Parallel Draft Pass]
+    
+    %% Tier 2 Executives - Draft Phase
+    subgraph Tier_2_Drafts [Tier 2: Executive Drafts - Parallel]
+        CFO_Draft[CFO<br>financials.md]
+        CMO_Draft[CMO<br>marketing.md]
+        COO_Draft[COO<br>operations.md]
+    end
+    class CFO_Draft,CMO_Draft,COO_Draft exec
+    ExecDrafts --> CFO_Draft
+    ExecDrafts --> CMO_Draft
+    ExecDrafts --> COO_Draft
+
+    %% Coordination Round
+    CFO_Draft & CMO_Draft & COO_Draft -->|Collects Drafts| Coordinator[3. Coordinator Agent<br>Gemini Pro]
+    class Coordinator coordinator
+    Coordinator -->|Flags Mismatches| ConflictsDoc[conflicts.md]
+    class ConflictsDoc coordinator
+
+    %% Tier 2 Executives - Revision Phase
+    subgraph Tier_2_Revisions [Tier 2: Revision Pass - Parallel]
+        CFO_Rev[CFO revised]
+        CMO_Rev[CMO revised]
+        COO_Rev[COO revised]
+    end
+    class CFO_Rev,CMO_Rev,COO_Rev exec
+    ConflictsDoc --> CFO_Rev
+    ConflictsDoc --> CMO_Rev
+    ConflictsDoc --> COO_Rev
+
+    %% Tier 3 Sub-Agents
+    CFO_Rev -->|Delegates| FinAnalyst[Financial Analyst<br>financial_model.md]
+    
+    CMO_Rev -->|Delegates| Designer[Content Designer<br>content_design.md]
+    CMO_Rev -->|Delegates| Writer[Content Writer<br>content_copy.md]
+    
+    COO_Rev -->|Delegates| OpsPlanner[Ops Planner<br>weekly_plan.md]
+    class FinAnalyst,Designer,Writer,OpsPlanner worker
+
+    %% Quality Gates & Feedback Loops
+    subgraph Approval_Loops [Two-Stage Quality Gates]
+        direction TB
+        Gate1{Gate 1: Learned Grader<br>RAG / DeepSeek}
+        Gate2{Gate 2: Supervisor<br>CMO / CFO / COO}
+    end
+    class Gate1,Gate2 gate
+
+    FinAnalyst & Designer & Writer & OpsPlanner --> Gate1
+
+    %% Gate 1 Logic
+    Gate1 -->|Fail| WorkerRetry[Worker Revision Loop<br>Max 2 Retries]
+    class WorkerRetry worker
+    WorkerRetry --> FinAnalyst & Designer & Writer & OpsPlanner
+    
+    %% Gate 2 Logic
+    Gate1 -->|Pass| Gate2
+    Gate2 -->|Reject| SupervisorFeedback[Supervisor Feedback<br>JSON Response]
+    class SupervisorFeedback coordinator
+    SupervisorFeedback --> FinAnalyst & Designer & Writer & OpsPlanner
+
+    %% Output
+    Gate2 -->|Approve| Sync[4. Knowledge Synchronization]
+    class Sync router
+    Sync -->|Update mem0 & history| ProductReviewer[5. Product Reviewer<br>product_review.md]
+    class ProductReviewer exec
+    ProductReviewer --> FinalOutput([🏁 Approved Swarm Output])

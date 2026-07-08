@@ -3,393 +3,1088 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🤖 Swarm Orchestration Hub</title>
-  <!-- Link external stylesheet -->
-  <link rel="stylesheet" href="/css/app.css">
-  <!-- Include marked.js for markdown rendering -->
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <title>Dala — Unlock collective wisdom.</title>
+  <meta name="description" content="Plug into your team's shared brainpower. Ask Dala to instantly find anything or anyone from any workplace system.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ── Reset & Base Styles ── */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html {
+      scroll-behavior: smooth;
+      background-color: #000000;
+    }
+    body {
+      background-color: #000000;
+      font-family: 'Inter', sans-serif;
+      color: #ffffff;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Navigation (Fixed Top Bar) ── */
+    .site-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 64px;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      z-index: 1000;
+    }
+    .nav-logo-group {
+      display: flex;
+      align-items: center;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      align-items: center;
+    }
+    .nav-link {
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: 0.021em;
+      color: #9a9a9a;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .nav-link:hover {
+      color: #ffffff;
+    }
+    .nav-cta-group {
+      display: flex;
+      align-items: center;
+    }
+    .btn-pill {
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: #8052ff;
+      color: #ffffff;
+      border: none;
+      border-radius: 24px;
+      padding: 10px 18px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.15s ease;
+      display: inline-block;
+    }
+    .btn-pill:hover {
+      opacity: 0.85;
+    }
+    .btn-ghost {
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: transparent;
+      color: #8052ff;
+      border: 1px solid #8052ff;
+      border-radius: 24px;
+      padding: 10px 18px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.15s ease;
+      display: inline-block;
+    }
+    .btn-ghost:hover {
+      opacity: 0.85;
+    }
+
+    /* ── Loading Screen ── */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.6s ease;
+    }
+    .loading-content {
+      text-align: center;
+    }
+    .loading-label {
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .loading-dots span {
+      color: #ffffff;
+      font-size: 16px;
+      display: inline-block;
+      animation: bounce 1.4s infinite both;
+    }
+    .loading-dots span:nth-child(2) { animation-delay: .2s; }
+    .loading-dots span:nth-child(3) { animation-delay: .4s; }
+    .loading-counter {
+      color: #bdbdbd;
+      font-size: 24px;
+      font-weight: 200;
+      margin-top: 16px;
+    }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); opacity: 0.3; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ── Hero Section (Dala 50/50 Layout) ── */
+    .hero-section {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 0 80px;
+      position: relative;
+      background: #000000;
+    }
+    .hero-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+    }
+    .hero-text-side {
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      z-index: 10;
+    }
+    .hero-eyebrow {
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #8052ff;
+    }
+    .hero-headline {
+      font-weight: 200;
+      font-size: clamp(60px, 10vw, 113px);
+      line-height: 0.85;
+      letter-spacing: -0.04em;
+      color: #ffffff;
+    }
+    .hero-body {
+      font-weight: 400;
+      font-size: 16px;
+      line-height: 1.6;
+      letter-spacing: 0.025em;
+      color: #bdbdbd;
+    }
+    .hero-cta-group {
+      display: flex;
+      gap: 16px;
+    }
+    .hero-canvas-side {
+      height: 100%;
+      width: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #hero-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ── General Content Layouts ── */
+    .centered-section {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 120px 24px;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+    .section-eyebrow {
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #8052ff;
+      margin-bottom: 24px;
+    }
+    .section-headline {
+      font-weight: 200;
+      font-size: clamp(40px, 5.5vw, 60px);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 24px;
+    }
+    .section-body {
+      font-weight: 400;
+      font-size: 16px;
+      line-height: 1.6;
+      letter-spacing: 0.025em;
+      color: #bdbdbd;
+    }
+
+    /* ── Section 2 Ambient Background ── */
+    .section-with-ambient {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: #000000;
+    }
+    #ambient-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ── Section 3 Dividers ── */
+    .divider-section {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: #000000;
+    }
+
+    /* ── Partners Row ── */
+    .partners-section {
+      padding: 60px 24px;
+      background: #000000;
+    }
+    .partners-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 60px;
+      flex-wrap: wrap;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .partner-logo {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      opacity: 0.6;
+      transition: opacity 0.2s ease;
+      letter-spacing: -0.02em;
+      user-select: none;
+    }
+    .partner-logo:hover {
+      opacity: 1.0;
+    }
+
+    /* ── Carousel Section ── */
+    .carousel-section {
+      padding: 120px 0;
+      overflow: hidden;
+      width: 100%;
+      background: #000000;
+    }
+    .carousel-container {
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+    .carousel-track {
+      display: flex;
+      gap: 48px;
+      animation: scrollCarousel 25s linear infinite;
+      width: max-content;
+    }
+    .carousel-track:hover {
+      animation-play-state: paused;
+    }
+    .carousel-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 280px;
+      text-align: center;
+    }
+    .card-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: #111111;
+      color: #bdbdbd;
+      font-size: 32px;
+      font-weight: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .card-name {
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .card-title {
+      color: #9a9a9a;
+      font-size: 14px;
+    }
+
+    @keyframes scrollCarousel {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-33.3333%); }
+    }
+
+    /* ── CTA Banner ── */
+    .cta-banner {
+      width: 100%;
+      text-align: center;
+      padding: 160px 24px;
+      background: #000000;
+    }
+    .cta-headline {
+      font-weight: 200;
+      font-size: clamp(48px, 7vw, 80px);
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      margin-bottom: 40px;
+    }
+
+    /* ── Footer ── */
+    .site-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      background: #000000;
+    }
+    .footer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    .footer-logo-group {
+      display: flex;
+      align-items: center;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .footer-links {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .footer-link {
+      font-size: 14px;
+      color: #9a9a9a;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .footer-link:hover {
+      color: #ffffff;
+    }
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .copyright {
+      color: #555555;
+      font-size: 12px;
+    }
+    .social-links {
+      display: flex;
+      gap: 16px;
+    }
+    .social-icon {
+      color: #9a9a9a;
+      transition: color 0.2s ease;
+      display: flex;
+      align-items: center;
+    }
+    .social-icon:hover {
+      color: #ffffff;
+    }
+
+    /* ── Scroll Reveal ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Responsiveness ── */
+    @media (max-width: 1024px) {
+      .hero-section {
+        height: auto;
+        min-height: 100vh;
+        padding: 40px 24px;
+      }
+      .hero-split {
+        grid-template-columns: 1fr;
+        gap: 60px;
+        margin-top: 60px;
+      }
+      .hero-text-side {
+        max-width: 100%;
+        text-align: center;
+        align-items: center;
+      }
+      .hero-canvas-side {
+        height: 50vh;
+        width: 100%;
+      }
+    }
+  </style>
 </head>
 <body>
-  <div class="app-wrapper">
-    <!-- Left Status Sidebar -->
-    <aside class="app-sidebar">
-      <div class="sidebar-brand">
-        <div class="brand-icon">S</div>
-        <div class="brand-title">Swarm Hub</div>
-      </div>
-      
-      <div class="sidebar-section">
-        <div class="sidebar-section-title">Agent Status</div>
-        <div class="agent-status-list">
-          <div class="agent-status-item">
-            <div class="status-dot dev-dot" id="dot-developer"></div>
-            <span class="agent-status-name">developer</span>
-          </div>
-          <div class="agent-status-item">
-            <div class="status-dot arch-dot" id="dot-architect"></div>
-            <span class="agent-status-name">architect</span>
-          </div>
-          <div class="agent-status-item">
-            <div class="status-dot design-dot" id="dot-designer"></div>
-            <span class="agent-status-name">designer</span>
-          </div>
-          <div class="agent-status-item">
-            <div class="status-dot test-dot" id="dot-tester"></div>
-            <span class="agent-status-name">tester</span>
-          </div>
-        </div>
-      </div>
-    </aside>
-    
-    <!-- Main Content Panel -->
-    <div class="app-content">
-      <header class="app-header">
-        <div class="header-tabs">
-          <button id="btn-tab-chat" class="header-tab-btn active" onclick="switchTab('chat')">CHAT PANEL</button>
-          <button id="btn-tab-map" class="header-tab-btn" onclick="switchTab('map')">SWARM MINDTREE</button>
-        </div>
-        
-        <div id="agent-selector" class="agent-selector">
-          <button id="btn-developer" class="agent-btn dev-btn active" onclick="setAgent('developer')">Developer</button>
-          <button id="btn-architect" class="agent-btn arch-btn" onclick="setAgent('architect')">Architect</button>
-          <button id="btn-designer" class="agent-btn design-btn" onclick="setAgent('designer')">Designer</button>
-          <button id="btn-tester" class="agent-btn test-btn" onclick="setAgent('tester')">Tester</button>
-        </div>
-      </header>
-      
-      <!-- Tab panels -->
-      <div id="chat-view" class="tab-panel active-panel">
-        <main id="chat-container" class="chat-main" aria-live="polite"></main>
-      </div>
 
-      <div id="map-view" class="tab-panel">
-        <div class="canvas-container">
-          <canvas id="mindtree-canvas"></canvas>
-          
-          <!-- Glassmorphic Map Detail overlay panel -->
-          <div id="map-details-card" class="glass-overlay-card">
-            <div class="card-header">
-              <h3 id="details-title">Swarm Brain</h3>
-              <span id="details-role">SYSTEM MAP</span>
-            </div>
-            <div class="card-body">
-              <div class="status-indicator">
-                <span class="status-label">Status:</span>
-                <span id="details-status" class="status-val">Active Sync</span>
-              </div>
-              <div class="task-section">
-                <span class="task-label">Active Capabilities:</span>
-                <ul id="details-tasks" class="task-list">
-                  <li>Select any node in the mindtree to analyze its tasks and active pipeline states.</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
+  <!-- LOADING OVERLAY -->
+  <div id="loading-screen">
+    <div class="loading-content">
+      <div class="loading-label">LOADING</div>
+      <div class="loading-dots">
+        <span>.</span><span>.</span><span>.</span>
       </div>
-      
-      <footer class="app-footer">
-        <div id="console-toggle" class="console-toggle" onclick="toggleConsole()">▼ Console Logs Drawer</div>
-        <div id="console-drawer"></div>
-        
-        <div id="input-container" class="chat-input-form">
-          <input type="text" id="message-input" placeholder="Ask your agent squad to build something..." autocomplete="off" aria-label="Message input">
-          <button id="send-button" onclick="sendMessage()" aria-label="Send message">Send</button>
-        </div>
-      </footer>
+      <div class="loading-counter">0%</div>
     </div>
   </div>
 
+  <!-- FIXED NAVIGATION BAR -->
+  <nav class="site-nav">
+    <a href="#" class="nav-logo-group">
+      <!-- geometric line-art logo -->
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8052ff" stroke-width="1.5" style="margin-right: 8px;">
+        <path d="M12,2 L21,9 L12,22 L3,9 Z" />
+        <path d="M12,2 L12,22" />
+        <path d="M3,9 L21,9" />
+      </svg>
+      Dala
+    </a>
+    <div class="nav-links">
+      <a href="#manifesto" class="nav-link">MANIFESTO</a>
+      <a href="#team" class="nav-link">TEAM</a>
+      <a href="#" class="nav-link">BLOG</a>
+    </div>
+    <div class="nav-cta-group">
+      <button class="btn-pill">Request Access</button>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION (Dala 50/50 Layout) -->
+  <section class="hero-section">
+    <div class="hero-split">
+      <div class="hero-text-side">
+        <span class="hero-eyebrow">STOP MANAGING KNOWLEDGE. START USING IT.</span>
+        <h1 class="hero-headline">Unlock collective wisdom.</h1>
+        <p class="hero-body">Plug into your team's shared brainpower. Ask Dala to instantly find anything or anyone from any workplace system.</p>
+        <div class="hero-cta-group">
+          <button class="btn-pill">Request Access</button>
+          <button class="btn-ghost">Learn more</button>
+        </div>
+      </div>
+      <div class="hero-canvas-side">
+        <canvas id="hero-canvas"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: "Make decisions with confidence" -->
+  <section id="manifesto" class="section-with-ambient">
+    <canvas id="ambient-canvas"></canvas>
+    <div class="centered-section reveal">
+      <span class="section-eyebrow">MAKE DECISIONS WITH CONFIDENCE</span>
+      <h2 class="section-headline">This is your workplace today.</h2>
+      <p class="section-body">Countless fragments of critical knowledge scattered across hundreds of disparate systems. 30% of your time is spent trying to organise and find the information and expertise you need.</p>
+      
+      <!-- SVG Diamond/envelope shape in teal -->
+      <svg width="100" height="100" viewBox="0 0 100 100" fill="none" stroke="#15846e" stroke-width="1.5" style="display: block; margin: 60px auto 0 auto;">
+        <path d="M50,10 L85,45 L50,90 L15,45 Z" />
+        <path d="M50,10 L50,90" />
+        <path d="M15,45 L85,45" />
+        <path d="M50,10 L33,45 L50,90 L67,45 Z" />
+      </svg>
+    </div>
+  </section>
+
+  <!-- SECTION 3: "Spark lightbulb moments" -->
+  <section class="divider-section">
+    <div class="centered-section reveal">
+      <span class="section-eyebrow">SPARK LIGHTBULB MOMENTS</span>
+      <h2 class="section-headline">We connect your systems behind the scenes.</h2>
+      <p class="section-body">Just ask Dala for the answer that advances your work, and helps you make better decisions with more confidence.</p>
+    </div>
+  </section>
+
+  <!-- SECTION 4: "Build a better world of work" -->
+  <section>
+    <div class="centered-section reveal">
+      <span class="section-eyebrow">BUILD A BETTER WORLD OF WORK</span>
+      <h2 class="section-headline">Our mission is to make work more coherent and delightful.</h2>
+      <p class="section-body">Your happiest and most purposeful moments at work are when you're in flow, intellectually stimulated, and creating value for customers.</p>
+    </div>
+  </section>
+
+  <!-- SECTION 5: Team Carousel -->
+  <section id="team" class="carousel-section">
+    <div class="carousel-container reveal">
+      <div class="carousel-track">
+        <!-- Set 1 -->
+        <div class="carousel-card">
+          <div class="card-avatar">HH</div>
+          <div class="card-name">Haroun Hickman</div>
+          <div class="card-title">Co Founder & CEO</div>
+        </div>
+        <div class="carousel-card">
+          <div class="card-avatar">PR</div>
+          <div class="card-name">Poppy Reid</div>
+          <div class="card-title">Product Design Lead</div>
+        </div>
+        <div class="carousel-card">
+          <div class="card-avatar">JK</div>
+          <div class="card-name">Joel Kang</div>
+          <div class="card-title">Co Founder & CTO</div>
+        </div>
+        <!-- Set 2 (Duplicate for loop smoothness) -->
+        <div class="carousel-card">
+          <div class="card-avatar">HH</div>
+          <div class="card-name">Haroun Hickman</div>
+          <div class="card-title">Co Founder & CEO</div>
+        </div>
+        <div class="carousel-card">
+          <div class="card-avatar">PR</div>
+          <div class="card-name">Poppy Reid</div>
+          <div class="card-title">Product Design Lead</div>
+        </div>
+        <div class="carousel-card">
+          <div class="card-avatar">JK</div>
+          <div class="card-name">Joel Kang</div>
+          <div class="card-title">Co Founder & CTO</div>
+        </div>
+        <!-- Set 3 (Duplicate for loop smoothness) -->
+        <div class="carousel-card">
+          <div class="card-avatar">HH</div>
+          <div class="card-name">Haroun Hickman</div>
+          <div class="card-title">Co Founder & CEO</div>
+        </div>
+        <div class="carousel-card">
+          <div class="card-avatar">PR</div>
+          <div class="card-name">Poppy Reid</div>
+          <div class="card-title">Product Design Lead</div>
+        </div>
+        <div class="carousel-card">
+          <div class="card-avatar">JK</div>
+          <div class="card-name">Joel Kang</div>
+          <div class="card-title">Co Founder & CTO</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: Build With Us / Hiring Block -->
+  <section>
+    <div class="centered-section reveal">
+      <span class="section-eyebrow">BUILD WITH US</span>
+      <h2 class="section-headline">Join our mission.</h2>
+      <p class="section-body" style="margin-bottom: 30px;">We are always looking for curious, driven people to join our fully remote team and help build the future of work.</p>
+      <button class="btn-ghost">View Open Positions</button>
+    </div>
+  </section>
+
+  <!-- SECTION: Investors Row -->
+  <section class="partners-section reveal">
+    <div class="partners-row">
+      <span class="partner-logo">SLACK CO</span>
+      <span class="partner-logo">GOOGLE APPS</span>
+      <span class="partner-logo">STRIPE INC</span>
+      <span class="partner-logo">VERCEL CORP</span>
+    </div>
+  </section>
+
+  <!-- SECTION 6: CTA Footer Banner -->
+  <section class="cta-banner reveal">
+    <h2 class="cta-headline">Your workplace has the answer.<br>Ask Dala to find it.</h2>
+    <button class="btn-pill">Request access</button>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-top">
+      <a href="#" class="footer-logo-group">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8052ff" stroke-width="1.5" style="margin-right: 8px;">
+          <path d="M12,2 L21,9 L12,22 L3,9 Z" />
+          <path d="M12,2 L12,22" />
+          <path d="M3,9 L21,9" />
+        </svg>
+        Dala
+      </a>
+      <div class="footer-links">
+        <a href="#manifesto" class="footer-link">Manifesto</a>
+        <a href="#team" class="footer-link">Team</a>
+        <a href="#" class="footer-link">Blog</a>
+        <a href="#" class="footer-link">Privacy</a>
+        <a href="#" class="footer-link">Terms</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="copyright">© 2021 Dala Technologies Limited. All rights reserved.</span>
+      <div class="social-links">
+        <!-- LinkedIn -->
+        <a href="#" class="social-icon" aria-label="LinkedIn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="2" width="20" height="20" rx="4" />
+            <path d="M8 11v7M8 8v.01M12 11v7M16 14v4M12 14c0-2 2-3 4-1" />
+          </svg>
+        </a>
+        <!-- Twitter -->
+        <a href="#" class="social-icon" aria-label="Twitter">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z" />
+          </svg>
+        </a>
+        <!-- Email -->
+        <a href="mailto:hello@dala.com" class="social-icon" aria-label="Email">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="4" width="20" height="16" rx="3" />
+            <path d="M22 7l-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT PARTICLE ENGINE (OPTION B) -->
   <script>
-    let currentSessionId = null;
-    let eventSource = null;
-    let currentAgent = 'developer';
-    
-    function connectSSE() {
-      if (eventSource) {
-        eventSource.close();
+    (function() {
+      // ── Selectors ──
+      const canvas = document.getElementById('hero-canvas');
+      const ctx = canvas.getContext('2d');
+      const loadingScreen = document.getElementById('loading-screen');
+      const loadingCounter = document.querySelector('.loading-counter');
+      const loadingLabel = document.querySelector('.loading-label');
+
+      let W, H;
+      const particles = [];
+      const nParticles = 2500;
+      let state = 'scattered'; // start scattered
+      let frameCounter = 0;
+      let loaderFinished = false;
+
+      // Mouse tracking relative to canvas
+      const mouse = { x: -9999, y: -9999 };
+
+      // Helper Randomizer
+      function rand(min, max) {
+        return min + Math.random() * (max - min);
       }
-      
-      if (!currentSessionId) return;
-      
-      eventSource = new EventSource(`/api/chat/stream/${currentSessionId}`);
-      
-      eventSource.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          
-          if (data.type === 'init') {
-            currentSessionId = data.session.id;
-            document.getElementById('session-display').textContent = 'Session: ' + currentSessionId;
-            document.getElementById('chat-container').innerHTML = '';
-            data.session.messages.forEach(renderMessage);
-          } 
-          else if (data.type === 'chat') {
-            renderMessage(data.message);
-          }
-          else if (data.type === 'log') {
-            addLog(data.message);
-            
-            // Parse agent activity states in real-time from logs
-            if (data.message.includes('[AGENT] start') || data.message.includes('[TASK]  start')) {
-              const match = data.message.match(/agent=(\w+)/);
-              if (match) {
-                const agent = match[1];
-                const dotAgent = agent === 'reviewer' ? 'developer' : agent;
-                if (['developer', 'architect', 'designer', 'tester'].includes(dotAgent)) {
-                  setAgentActive(dotAgent);
-                }
-                
-                // Trigger pulse animation on Mindtree
-                if (mindtreeInstance) {
-                  const mapAgent = agent === 'reviewer' ? 'reviewer' : agent;
-                  mindtreeInstance.triggerPulseAnimation(mapAgent);
-                }
-              }
-            } else if (data.message.includes('✅ EXECUTION STATUS') || data.message.includes('Swarm execution failed')) {
-              clearActiveAgents();
-              removeThinkingMessage();
-              
-              if (mindtreeInstance) {
-                mindtreeInstance.stopAllActivity();
-              }
+
+      // Pick Dala weighted colors
+      function pickColor() {
+        const r = Math.random();
+        if (r < 0.40) return '#8052ff'; // Plum Voltage (40%)
+        if (r < 0.55) return '#ffb829'; // Amber Spark (15%)
+        if (r < 0.70) return '#15846e'; // Lichen (15%)
+        if (r < 0.85) return '#ffffff'; // Bone (15%)
+        return '#bdbdbd'; // Ash (15%)
+      }
+
+      // Pick Dala shape
+      function pickShape() {
+        const r = Math.random();
+        if (r < 0.70) return 'circle';
+        if (r < 0.90) return 'triangle';
+        return 'diamond';
+      }
+
+      // ── Draw Brain Silhouette Bezier Paths ──
+      function drawBrainSilhouette(octx, w, h, cx, cy) {
+        octx.beginPath();
+        octx.moveTo(cx, cy - h * 0.45);
+        // Left hemisphere curve
+        octx.bezierCurveTo(cx - w * 0.25, cy - h * 0.55, cx - w * 0.5, cy - h * 0.25, cx - w * 0.45, cy - h * 0.1);
+        octx.bezierCurveTo(cx - w * 0.55, cy + h * 0.05, cx - w * 0.45, cy + h * 0.25, cx - w * 0.25, cy + h * 0.4);
+        octx.bezierCurveTo(cx - w * 0.15, cy + h * 0.45, cx - w * 0.05, cy + h * 0.42, cx, cy + h * 0.35);
+
+        // Right hemisphere curve
+        octx.bezierCurveTo(cx + w * 0.05, cy + h * 0.35, cx + w * 0.15, cy + h * 0.45, cx + w * 0.25, cy + h * 0.4);
+        octx.bezierCurveTo(cx + w * 0.45, cy + h * 0.25, cx + w * 0.55, cy + h * 0.05, cx + w * 0.45, cy - h * 0.1);
+        octx.bezierCurveTo(cx + w * 0.5, cy - h * 0.25, cx + w * 0.25, cy - h * 0.55, cx, cy - h * 0.45);
+        octx.closePath();
+        octx.fill();
+
+        // Separate hemispheres with thin black dividing groove
+        octx.strokeStyle = '#000000';
+        octx.lineWidth = w * 0.038;
+        octx.beginPath();
+        octx.moveTo(cx, cy - h * 0.43);
+        octx.lineTo(cx, cy + h * 0.32);
+        octx.stroke();
+      }
+
+      // ── Sample Brain Pixels ──
+      function sampleBrain() {
+        const off = document.createElement('canvas');
+        off.width = W;
+        off.height = H;
+        const octx = off.getContext('2d');
+
+        octx.fillStyle = '#000000';
+        octx.fillRect(0, 0, W, H);
+
+        octx.fillStyle = '#ffffff';
+        const cx = W / 2;
+        const cy = H / 2;
+        
+        const sizeScale = Math.min(W, H) * 0.72;
+        const w = sizeScale;
+        const h = sizeScale * 0.85;
+
+        drawBrainSilhouette(octx, w, h, cx, cy);
+
+        const imgData = octx.getImageData(0, 0, W, H).data;
+        const pts = [];
+        for (let y = 0; y < H; y += 3) {
+          for (let x = 0; x < W; x += 3) {
+            const idx = (y * W + x) * 4;
+            if (imgData[idx] > 128) {
+              pts.push({ x, y });
             }
           }
-        } catch (e) {
-          addLog(`Error parsing SSE data: ${e.message}`, 'error');
         }
-      };
-      
-      eventSource.onerror = () => {
-        addLog('SSE connection error - reconnecting...', 'error');
-        setTimeout(connectSSE, 3000);
-      };
-    }
-    
-    function escapeHtml(text) {
-      if (!text) return '';
-      return text
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-    }
-
-    function setAgentActive(agentName) {
-      document.querySelectorAll('.status-dot').forEach(dot => dot.classList.remove('active'));
-      const targetDot = document.getElementById(`dot-${agentName}`);
-      if (targetDot) {
-        targetDot.classList.add('active');
+        return pts;
       }
-      
-      const cleanAgentName = agentName.charAt(0).toUpperCase() + agentName.slice(1);
-      showThinkingMessage(agentName, `${cleanAgentName} is orchestrating files...`);
-    }
 
-    function clearActiveAgents() {
-      document.querySelectorAll('.status-dot').forEach(dot => dot.classList.remove('active'));
-    }
-
-    function showThinkingMessage(agentRole, text = 'Swarm starting up...') {
-      const container = document.getElementById('chat-container');
-      let thinkingDiv = document.getElementById('thinking-message');
-      
-      if (!thinkingDiv) {
-        thinkingDiv = document.createElement('div');
-        thinkingDiv.id = 'thinking-message';
-        thinkingDiv.className = 'message-wrapper agent-wrapper thinking-wrapper';
-        container.appendChild(thinkingDiv);
-      }
-      
-      const roleName = agentRole || 'developer';
-      const shortLabel = roleName.substring(0, 3).toUpperCase();
-      
-      thinkingDiv.innerHTML = `
-        <div class="avatar ${roleName}-avatar thinking-avatar" title="${roleName}">${shortLabel}</div>
-        <div class="message ${roleName}-message thinking-bubble">
-          <div class="thinking-dots">
-            <span></span><span></span><span></span>
-          </div>
-          <span class="thinking-text">${text}</span>
-        </div>
-      `;
-      container.scrollTop = container.scrollHeight;
-    }
-
-    function removeThinkingMessage() {
-      const thinkingDiv = document.getElementById('thinking-message');
-      if (thinkingDiv) {
-        thinkingDiv.remove();
-      }
-    }
-    
-    function renderMessage(message) {
-      const container = document.getElementById('chat-container');
-      
-      if (document.getElementById(`msg-${message.id}`)) return;
-
-      removeThinkingMessage();
-      clearActiveAgents();
-
-      if (message.role === 'system') {
-        const msgDiv = document.createElement('div');
-        msgDiv.id = `msg-${message.id}`;
-        msgDiv.className = 'system-message';
-        msgDiv.textContent = message.content;
-        container.appendChild(msgDiv);
-      } else {
-        const wrapper = document.createElement('div');
-        wrapper.id = `msg-${message.id}`;
-        wrapper.className = `message-wrapper ${message.role === 'user' ? 'user-wrapper' : 'agent-wrapper'}`;
-
-        const isUser = message.role === 'user';
-        const roleName = isUser ? 'user' : message.role;
-        const shortLabel = isUser ? 'U' : message.role.substring(0, 3).toUpperCase();
-
-        const formattedContent = (isUser || typeof marked === 'undefined')
-          ? escapeHtml(message.content).replace(/\n/g, '<br>')
-          : marked.parse(message.content);
-
-        wrapper.innerHTML = `
-          <div class="avatar ${roleName}-avatar" title="${roleName}">${shortLabel}</div>
-          <div class="message ${roleName}-message">${formattedContent}</div>
-        `;
-
-        container.appendChild(wrapper);
-      }
-      container.scrollTop = container.scrollHeight;
-    }
-    
-    function sendMessage() {
-      const input = document.getElementById('message-input');
-      const message = input.value.trim();
-      
-      if (message) {
-        if (!currentSessionId) {
-          currentSessionId = 'session-' + Math.random().toString(36).substring(2, 15);
-          connectSSE();
-        }
-
-        addLog(`User submitted query: "${message}"`, 'system');
+      // Initialize brain particles
+      function initParticles() {
+        particles.length = 0;
+        const pts = sampleBrain();
         
-        // Immediately show loading indicator
-        showThinkingMessage(currentAgent, 'Deploying agent squad...');
-        setAgentActive(currentAgent);
+        for (let i = 0; i < nParticles; i++) {
+          const scatterX = Math.random() * W;
+          const scatterY = Math.random() * H;
 
-        fetch('/api/chat', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            sessionId: currentSessionId,
-            message: message,
-            agentType: currentAgent
-          }),
-        })
-        .then(response => {
-          if (!response.ok) throw new Error(`HTTP error ${response.status}`);
-          return response.json();
-        })
-        .then(data => {
-          currentSessionId = data.sessionId;
-          document.getElementById('session-display').textContent = 'Session: ' + currentSessionId;
-          input.value = '';
-        })
-        .catch(error => {
-          addLog(`Error sending message: ${error.message}`, 'error');
-          removeThinkingMessage();
-          clearActiveAgents();
-        });
-      }
-    }
-    
-    function setAgent(agent) {
-      currentAgent = agent;
-      document.querySelectorAll('.agent-btn').forEach(btn => btn.classList.remove('active'));
-      document.getElementById(`btn-${agent}`).classList.add('active');
+          // Start at a random location on canvas
+          const px = Math.random() * W;
+          const py = Math.random() * H;
 
-      if (currentSessionId) {
-        fetch(`/api/chat/${currentSessionId}/agent`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ agentType: agent }),
-        })
-        .catch(error => {
-          addLog(`Error setting agent: ${error.message}`, 'error');
-        });
-      }
-      addLog(`Switched target agent to: ${agent.toUpperCase()}`, 'system');
-    }
-    
-    function addLog(message, type = 'info') {
-      const consoleDrawer = document.getElementById('console-drawer');
-      const logEntry = document.createElement('div');
-      logEntry.classList.add('log-entry');
-      
-      const timestamp = new Date().toISOString().split('T')[1].split('.')[0];
-      logEntry.innerHTML = `<span class="timestamp">[${timestamp}]</span> ${message}`;
-      
-      if (type === 'error') {
-        logEntry.style.color = '#ef4444';
-      } else if (type === 'system') {
-        logEntry.style.color = '#60a5fa';
-      }
-      
-      consoleDrawer.appendChild(logEntry);
-      consoleDrawer.scrollTop = consoleDrawer.scrollHeight;
-    }
-    
-    function toggleConsole() {
-      const drawer = document.getElementById('console-drawer');
-      const toggle = document.getElementById('console-toggle');
-      
-      if (drawer.style.display === 'block') {
-        drawer.style.display = 'none';
-        toggle.textContent = '▼ Console Logs Drawer';
-      } else {
-        drawer.style.display = 'block';
-        toggle.textContent = '▲ Console Logs Drawer';
-      }
-    }
-    
-    function switchTab(tabId) {
-      document.querySelectorAll('.header-tab-btn').forEach(btn => btn.classList.remove('active'));
-      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active-panel'));
-      
-      if (tabId === 'chat') {
-        document.getElementById('btn-tab-chat').classList.add('active');
-        document.getElementById('chat-view').classList.add('active-panel');
-      } else {
-        document.getElementById('btn-tab-map').classList.add('active');
-        document.getElementById('map-view').classList.add('active-panel');
-        if (mindtreeInstance) {
-          mindtreeInstance.width = mindtreeInstance.canvas.clientWidth;
-          mindtreeInstance.height = mindtreeInstance.canvas.clientHeight;
-          mindtreeInstance.canvas.width = mindtreeInstance.width;
-          mindtreeInstance.canvas.height = mindtreeInstance.height;
-          mindtreeInstance.starfield.resize(mindtreeInstance.width, mindtreeInstance.height);
+          const pt = pts.length > 0 ? pts[i % pts.length] : { x: W / 2, y: H / 2 };
+
+          particles.push({
+            x: px,
+            y: py,
+            targetX: scatterX,
+            targetY: scatterY,
+            homeX: pt.x,
+            homeY: pt.y,
+            scatterX,
+            scatterY,
+            speed: rand(0.05, 0.11),
+            delay: Math.floor(rand(0, 25)),
+            size: rand(0.8, 2.6),
+            color: pickColor(),
+            shape: pickShape()
+          });
         }
       }
-    }
-    
-    let mindtreeInstance = null;
-    window.addEventListener('DOMContentLoaded', () => {
-      mindtreeInstance = new SwarmMindtree('mindtree-canvas');
-    });
-    
-    // Initialize
-    document.getElementById('message-input').addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') {
-        sendMessage();
+
+      // Form Brain Lobe State
+      function form() {
+        state = 'formed';
+        frameCounter = 0;
+        particles.forEach(p => {
+          p.targetX = p.homeX;
+          p.targetY = p.homeY;
+          p.speed = rand(0.06, 0.12);
+          p.delay = Math.floor(rand(0, 25));
+        });
       }
-    });
-    
-    addLog('System initialized. Waiting for instructions.', 'system');
+
+      // Scatter Explosion State
+      function scatter() {
+        state = 'scattered';
+        frameCounter = 0;
+        particles.forEach(p => {
+          p.targetX = p.scatterX;
+          p.targetY = p.scatterY;
+          p.speed = rand(0.03, 0.07);
+          p.delay = Math.floor(rand(0, 15));
+        });
+      }
+
+      // ── Draw Single Particle ──
+      function drawParticle(p) {
+        ctx.fillStyle = p.color;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 1;
+
+        if (p.shape === 'circle') {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.shape === 'triangle') {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y - p.size);
+          ctx.lineTo(p.x - p.size * 0.86, p.y + p.size * 0.5);
+          ctx.lineTo(p.x + p.size * 0.86, p.y + p.size * 0.5);
+          ctx.closePath();
+          ctx.stroke();
+        } else if (p.shape === 'diamond') {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y - p.size);
+          ctx.lineTo(p.x + p.size * 0.7, p.y);
+          ctx.lineTo(p.x, p.y + p.size);
+          ctx.lineTo(p.x - p.size * 0.7, p.y);
+          ctx.closePath();
+          ctx.stroke();
+        }
+      }
+
+      // ── Main Canvas Animation Loop ──
+      function updateAndAnimate() {
+        // Paint motion trail smear
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+        ctx.fillRect(0, 0, W, H);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+
+          if (state === 'formed') {
+            // Apply exact Dala repel formula on hover
+            const dist = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+            if (dist < 120) {
+              const force = (120 - dist) / 120;
+              p.targetX = p.homeX + (p.x - mouse.x) / dist * force * 60;
+              p.targetY = p.homeY + (p.y - mouse.y) / dist * force * 60;
+            } else {
+              p.targetX = p.homeX;
+              p.targetY = p.homeY;
+            }
+          }
+
+          // Move step with delay
+          if (frameCounter >= p.delay) {
+            p.x += (p.targetX - p.x) * p.speed;
+            p.y += (p.targetY - p.y) * p.speed;
+          }
+
+          drawParticle(p);
+        }
+
+        frameCounter++;
+        requestAnimationFrame(updateAndAnimate);
+      }
+
+      // Handle Resize bounds
+      function resize() {
+        const container = canvas.parentElement;
+        W = canvas.width = container.offsetWidth;
+        H = canvas.height = container.offsetHeight;
+
+        const pts = sampleBrain();
+        if (pts.length > 0) {
+          particles.forEach((p, idx) => {
+            const pt = pts[idx % pts.length];
+            p.homeX = pt.x;
+            p.homeY = pt.y;
+            if (state === 'formed') {
+              p.targetX = pt.x;
+              p.targetY = pt.y;
+            }
+          });
+        }
+      }
+
+      // ── Ambient background particle field for Section 2 ──
+      const ambientCanvas = document.getElementById('ambient-canvas');
+      const actx = ambientCanvas.getContext('2d');
+      let AW, AH;
+      const ambientParticles = [];
+      const nAmbient = 300;
+
+      function resizeAmbient() {
+        AW = ambientCanvas.width = ambientCanvas.offsetWidth;
+        AH = ambientCanvas.height = ambientCanvas.offsetHeight;
+      }
+
+      function initAmbientParticles() {
+        ambientParticles.length = 0;
+        for (let i = 0; i < nAmbient; i++) {
+          ambientParticles.push({
+            x: Math.random() * AW,
+            y: Math.random() * AH,
+            vx: (Math.random() - 0.5) * 0.18,
+            vy: (Math.random() - 0.5) * 0.18,
+            size: rand(0.8, 2.6),
+            color: pickColor(),
+            shape: pickShape(),
+            opacity: rand(0.12, 0.40)
+          });
+        }
+      }
+
+      function drawAmbientParticle(p) {
+        actx.fillStyle = p.color;
+        actx.strokeStyle = p.color;
+        actx.lineWidth = 1;
+
+        if (p.shape === 'circle') {
+          actx.beginPath();
+          actx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          actx.fill();
+        } else if (p.shape === 'triangle') {
+          actx.beginPath();
+          actx.moveTo(p.x, p.y - p.size);
+          actx.lineTo(p.x - p.size * 0.86, p.y + p.size * 0.5);
+          actx.lineTo(p.x + p.size * 0.86, p.y + p.size * 0.5);
+          actx.closePath();
+          actx.stroke();
+        } else if (p.shape === 'diamond') {
+          actx.beginPath();
+          actx.moveTo(p.x, p.y - p.size);
+          actx.lineTo(p.x + p.size * 0.7, p.y);
+          actx.lineTo(p.x, p.y + p.size);
+          actx.lineTo(p.x - p.size * 0.7, p.y);
+          actx.closePath();
+          actx.stroke();
+        }
+      }
+
+      function animateAmbient() {
+        actx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+        actx.fillRect(0, 0, AW, AH);
+
+        for (let i = 0; i < ambientParticles.length; i++) {
+          const p = ambientParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+
+          // Wrap borders
+          if (p.x < -10) p.x = AW + 10;
+          if (p.x > AW + 10) p.x = -10;
+          if (p.y < -10) p.y = AH + 10;
+          if (p.y > AH + 10) p.y = -10;
+
+          actx.save();
+          actx.globalAlpha = p.opacity;
+          drawAmbientParticle(p);
+          actx.restore();
+        }
+
+        requestAnimationFrame(animateAmbient);
+      }
+
+      // ── Event Listeners ──
+      window.addEventListener('resize', () => {
+        resize();
+        resizeAmbient();
+      });
+
+      canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        mouse.x = e.clientX - rect.left;
+        mouse.y = e.clientY - rect.top;
+      });
+
+      canvas.addEventListener('mouseleave', () => {
+        mouse.x = -9999;
+        mouse.y = -9999;
+      });
+
+      // ── Loading Screen Loop ──
+      const loaderStartTime = performance.now();
+      const loaderDuration = 2000; 
+
+      function updateLoader(timestamp) {
+        const elapsed = timestamp - loaderStartTime;
+        const progress = Math.min(elapsed / loaderDuration, 1.0);
+        const percent = Math.floor(progress * 100);
+        loadingCounter.textContent = percent + '%';
+
+        if (progress < 1.0) {
+          requestAnimationFrame(updateLoader);
+        } else {
+          loadingLabel.textContent = 'COMPLETED';
+          setTimeout(() => {
+            loadingScreen.style.opacity = '0';
+            setTimeout(() => {
+              loadingScreen.style.display = 'none';
+              loaderFinished = true;
+              form();
+            }, 600);
+          }, 500);
+        }
+      }
+
+      // ── IntersectionObserver for Hero canvas scatter vs form ──
+      const heroObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!loaderFinished) return;
+          if (entry.isIntersecting) {
+            form();
+          } else {
+            scatter();
+          }
+        });
+      }, { threshold: 0.1 });
+
+      // ── Boot ──
+      resize();
+      resizeAmbient();
+      initParticles();
+      initAmbientParticles();
+
+      // Start loops
+      updateAndAnimate();
+      animateAmbient();
+
+      // Launch Loader
+      requestAnimationFrame(updateLoader);
+      heroObserver.observe(canvas);
+
+      // ── IntersectionObserver for fading section reveals ──
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+          }
+        });
+      }, { threshold: 0.15 });
+
+      document.querySelectorAll('.reveal').forEach(el => {
+        revealObserver.observe(el);
+      });
+
+    })();
   </script>
-  <script src="/js/mindtree.js"></script>
 </body>
 </html>

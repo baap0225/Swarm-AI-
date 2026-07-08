@@ -198,6 +198,24 @@ body {
 .status-dot.test-dot.active { background-color: var(--color-test); }
 .status-dot.test-dot.active::after { background-color: var(--color-test); }
 
+.status-dot.ceo-dot.active { background-color: hsl(262, 80%, 55%); }
+.status-dot.ceo-dot.active::after { background-color: hsl(262, 80%, 55%); }
+
+.status-dot.cmo-dot.active { background-color: hsl(329, 86%, 56%); }
+.status-dot.cmo-dot.active::after { background-color: hsl(329, 86%, 56%); }
+
+.status-dot.cfo-dot.active { background-color: hsl(38, 92%, 50%); }
+.status-dot.cfo-dot.active::after { background-color: hsl(38, 92%, 50%); }
+
+.status-dot.coo-dot.active { background-color: hsl(217, 91%, 56%); }
+.status-dot.coo-dot.active::after { background-color: hsl(217, 91%, 56%); }
+
+.status-dot.coord-dot.active { background-color: hsl(0, 86%, 56%); }
+.status-dot.coord-dot.active::after { background-color: hsl(0, 86%, 56%); }
+
+.status-dot.board-dot.active { background-color: hsl(142, 70%, 45%); }
+.status-dot.board-dot.active::after { background-color: hsl(142, 70%, 45%); }
+
 .agent-status-name {
   font-size: 0.85rem;
   font-weight: 500;

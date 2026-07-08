@@ -1,10 +1,11 @@
-import type { AgentConfig, OpenMultiAgent } from '@jackchen_me/open-multi-agent';
+import type { AgentConfig, OpenMultiAgent } from './multi-agent';
 
 export interface RoutingResult {
   needsSearch: boolean;
   needsLargeContext: boolean;
   isStandardTask: boolean;
   isInformational: boolean;
+  isBusinessGoal: boolean;
 }
 
 /**
@@ -19,18 +20,20 @@ export async function determineModelRouting(
 Rules:
 1. "needsSearch": Set to true if the query requires live web search/grounding, such as:
    - Specific questions about model APIs, model comparisons, model features, or pricing.
-   - Recent technology news, latest software releases, or current documentation of very recent versions (e.g. Next.js latest, React 19).
+   - Recent technology news, latest software releases, or current documentation of very recent versions.
    - Any question about dynamic, real-time, or current state information.
-2. "isStandardTask": Set to true if the query is about standard coding tasks, syntax, helper functions, classic algorithms, established libraries/frameworks, or stable tech concepts that the model is already trained on and does not need a Google Search (e.g. Quicksort, CSS Flexbox, SQL syntax).
+2. "isStandardTask": Set to true if the query is about standard coding tasks, syntax, helper functions, classic algorithms, established libraries/frameworks, or stable tech concepts.
 3. "needsLargeContext": Set to true if the query requires inspecting workspace files, repository structure, or complex system architecture design.
 4. "isInformational": Set to true if the query is a question, explanation, or request for information that does NOT require modifying/creating files in the workspace.
+5. "isBusinessGoal": Set to true if the query is a business, startup launch, go-to-market (GTM) strategy, marketing, financials planning, pricing model, operations roadmap, or company creation task.
 
 Return JSON format:
 {
   "needsSearch": boolean,
   "needsLargeContext": boolean,
   "isStandardTask": boolean,
-  "isInformational": boolean
+  "isInformational": boolean,
+  "isBusinessGoal": boolean
 }`;
 
   try {
@@ -54,10 +57,11 @@ Return JSON format:
       needsLargeContext: !!parsed.needsLargeContext,
       isStandardTask: !!parsed.isStandardTask,
       isInformational: !!parsed.isInformational,
+      isBusinessGoal: !!parsed.isBusinessGoal,
     };
   } catch (error: any) {
     // Fallback if classification fails
-    return { needsSearch: false, needsLargeContext: false, isStandardTask: false, isInformational: false };
+    return { needsSearch: false, needsLargeContext: false, isStandardTask: false, isInformational: false, isBusinessGoal: false };
   }
 }
 

@@ -3,7 +3,11 @@ import { stdin as input, stdout as output } from 'node:process';
 import { getLocalMemoryContext, addLocalMemory } from './memory';
 import { determineModelRouting, applyModelRouting } from './router';
 import { extractRubric, RubricMiddleware, DeepAgent } from './rubric';
-import type { AgentConfig, OpenMultiAgent } from '@jackchen_me/open-multi-agent';
+import type { AgentConfig, OpenMultiAgent } from './multi-agent';
+import { ceo, cfo, cmo, coo, productReviewer, coordinator, contentDesigner, contentWriter, financialAnalyst, opsPlanner } from './business_agents';
+import { runParallelSwarm, buildVirtualCompanySwarm } from './swarm_orchestrator';
+import { formatCacheStats, parseCacheStats } from './cache';
+
 
 /**
  * Starts an interactive, stateful chat session with the swarm team.
@@ -49,6 +53,25 @@ export async function startInteractiveChat(
         console.log(`💡 Loaded memory context:\n${memoryContext}\n`);
       }
       const finalGoal = memoryContext ? `${memoryContext}\n\nGoal: ${goalWithoutRubric}` : goalWithoutRubric;
+
+      if (routing.isBusinessGoal) {
+        console.log("⚡ Smart Routing: Detected business strategy/launch query. Spawning C-Suite Executive Swarm...");
+        const nodes = buildVirtualCompanySwarm(goalWithoutRubric, {
+          ceo, cfo, cmo, coo, productReviewer, coordinator,
+          contentDesigner, contentWriter, financialAnalyst, opsPlanner
+        });
+        
+        const supervisorMap = {
+          ceo, cfo, cmo, coo
+        };
+
+        const result = await runParallelSwarm(orchestrator, nodes, supervisorMap);
+        console.log(formatCacheStats(parseCacheStats(result.totalTokenUsage)));
+        if (result.success) {
+          await addLocalMemory(`User successfully completed C-Suite Swarm launch plan for goal: "${goalWithoutRubric}".`);
+        }
+        continue;
+      }
 
       if (routing.isInformational) {
         let selectedModel = 'deepseek/deepseek-chat';
@@ -224,10 +247,7 @@ COMPLETENESS & ANTI-LAZY RULES:
         console.log(`- ${task.title} [${task.id}] → ${task.assignee}`);
       }
       const result = await orchestrator.runTasks(team, tasks);
-      console.log("\n==========================================");
-      console.log(`✅ EXECUTION STATUS: ${result.success ? 'SUCCESS' : 'FAILED'}`);
-      console.log(`🪙 TOKENS CONSUMED: ${result.totalTokenUsage.input_tokens} In / ${result.totalTokenUsage.output_tokens} Out`);
-      console.log("==========================================\n");
+      console.log(formatCacheStats(parseCacheStats(result.totalTokenUsage)));
 
       const coordinatorOutput = result.agentResults.get('coordinator')?.output;
       const architectOutput = result.agentResults.get('architect')?.output;

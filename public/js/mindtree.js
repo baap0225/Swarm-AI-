@@ -333,13 +333,65 @@ class SwarmMindtree {
     });
   }
 
+  initCSuiteGraph() {
+    this.nodes = [];
+    this.edges = [];
+
+    // Colors HSL
+    const cCore = 'hsl(262, 85%, 65%)'; // Purple (C-Suite Swarm)
+    const cCeo = 'hsl(262, 80%, 55%)';  // Violet
+    const cCmo = 'hsl(329, 86%, 56%)';  // Pink
+    const cCfo = 'hsl(38, 92%, 50%)';   // Amber
+    const cCoo = 'hsl(217, 91%, 56%)';  // Blue
+    const cCoord = 'hsl(0, 86%, 56%)';  // Crimson/Red
+    const cBoard = 'hsl(142, 70%, 45%)';  // Green
+
+    const core = new MindNode('core', 'C-Suite Swarm', 'core', cCore, 24, true);
+    core.tx = 0;
+    core.ty = 0;
+    core.x = 0;
+    core.y = 0;
+    this.nodes.push(core);
+
+    const agents = [
+      { id: 'ceo', label: 'CEO (Strategy)', color: cCeo, angle: -Math.PI / 2 },
+      { id: 'cmo', label: 'CMO (Marketing)', color: cCmo, angle: -Math.PI / 6 },
+      { id: 'cfo', label: 'CFO (Finance)', color: cCfo, angle: Math.PI / 6 },
+      { id: 'coo', label: 'COO (Operations)', color: cCoo, angle: 5 * Math.PI / 6 },
+      { id: 'coordinator', label: 'Coordinator', color: cCoord, angle: -5 * Math.PI / 6 },
+      { id: 'product_reviewer', label: 'Product Reviewer', color: cBoard, angle: Math.PI }
+    ];
+
+    const agentRadius = 180;
+
+    agents.forEach(a => {
+      const node = new MindNode(a.id, a.label, 'agent', a.color, 16);
+      node.tx = Math.cos(a.angle) * agentRadius;
+      node.ty = Math.sin(a.angle) * agentRadius;
+      node.x = node.tx * 0.2;
+      node.y = node.ty * 0.2;
+      node.parent = core;
+      
+      this.nodes.push(node);
+      this.edges.push(new Edge(core, node));
+
+      this.createJobNodes(node, a.angle, a.color);
+    });
+  }
+
   createJobNodes(parent, angle, color) {
     const jobs = {
       architect: ['Requirements spec', 'API Contracts', 'File Blueprints'],
       designer: ['HSL Stylesheet', 'Glass Surfaces', 'Motion Physics'],
       developer: ['Routing Logic', 'API endpoints', 'Error Boundaries'],
       tester: ['Jest Test Suite', 'Mock Assertions', 'Shell Checks'],
-      reviewer: ['Syntax Audit', 'RAGAS Scorecard', 'Security Check']
+      reviewer: ['Syntax Audit', 'RAGAS Scorecard', 'Security Check'],
+      ceo: ['CEO Strategy (strategy.md)'],
+      cmo: ['GTM Plan (marketing.md)', 'Content Design (content_design.md)', 'LinkedIn Copy (content_copy.md)'],
+      cfo: ['Financial Plan (financials.md)', 'Scenarios Model (financial_model.md)'],
+      coo: ['Ops Roadmap (operations.md)', 'Bi-Weekly Checklist (weekly_plan.md)'],
+      coordinator: ['Contradiction Audit (conflicts.md)'],
+      product_reviewer: ['Blunt Pre-Mortem (product_review.md)']
     };
 
     const jobList = jobs[parent.id] || [];
@@ -436,7 +488,13 @@ class SwarmMindtree {
         designer: ['Lays out styling templates', 'Creates CSS design systems', 'Adjusts animation easing curves'],
         developer: ['Implements functional logic', 'Creates Express controller actions', 'Applies security sanitizers'],
         tester: ['Writes automated test scripts', 'Executes local unit/e2e test suites', 'Inspects code coverage'],
-        reviewer: ['Performs RAGAS metrics analysis', 'Ensures style guide adherence', 'Audit checks dependencies']
+        reviewer: ['Performs RAGAS metrics analysis', 'Ensures style guide adherence', 'Audit checks dependencies'],
+        ceo: ['Formulates strategic roadmap', 'Sets INR budget caps', 'Produces strategy.md'],
+        cmo: ['Designs marketing briefs', 'Outlines GTM channels', 'Publishes marketing.md'],
+        cfo: ['Prepares unit economics', 'Determines runway safety limits', 'Drafts financials.md'],
+        coo: ['Lays out milestones checklist', 'Coordinates week-by-week delivery', 'Writes operations.md'],
+        coordinator: ['Analyzes cross-functional overlaps', 'Exposes budget & timeline conflicts', 'Drafts conflicts.md'],
+        product_reviewer: ['Reviews all planning documents', 'Exposes competitive threats', 'Consolidates critique in product_review.md']
       };
       const desc = descriptions[node.id] || [];
       tasks.innerHTML = desc.map(d => `<li>${d}</li>`).join('');
@@ -446,6 +504,11 @@ class SwarmMindtree {
   }
 
   triggerPulseAnimation(agentId) {
+    const cSuiteRoles = ['ceo', 'cfo', 'cmo', 'coo', 'product_reviewer', 'coordinator', 'content_designer', 'content_writer', 'financial_analyst', 'ops_planner'];
+    if (cSuiteRoles.includes(agentId) && !this.nodes.some(n => n.id === 'ceo')) {
+      this.initCSuiteGraph();
+    }
+
     const agentNode = this.nodes.find(n => n.id === agentId);
     if (!agentNode) return;
 

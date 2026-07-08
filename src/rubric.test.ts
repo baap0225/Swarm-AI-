@@ -1,5 +1,5 @@
 import { RubricMiddleware, DeepAgent, extractRubric } from './rubric';
-import type { OpenMultiAgent } from '@jackchen_me/open-multi-agent';
+import type { OpenMultiAgent } from './multi-agent';
 
 describe('Rubric Grader Loop', () => {
   it('should initialize RubricMiddleware correctly with defaults', () => {

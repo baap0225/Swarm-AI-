@@ -20,7 +20,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 interface ChatMessage {
   id: string;
-  role: 'user' | 'developer' | 'architect' | 'designer' | 'tester';
+  role: string;
   content: string;
   timestamp: number;
 }
@@ -29,7 +29,7 @@ interface ChatSession {
   id: string;
   messages: ChatMessage[];
   createdAt: number;
-  activeAgent?: 'developer' | 'architect' | 'designer' | 'tester';
+  activeAgent?: string;
 }
 
 const chatSessions: Record<string, ChatSession> = {};
@@ -203,7 +203,12 @@ app.post('/api/chat/:sessionId/agent', (req, res) => {
     return res.status(404).json({ error: "Session not found" });
   }
 
-  if (!['developer', 'architect', 'designer', 'tester'].includes(agentType)) {
+  const validAgents = [
+    'developer', 'architect', 'designer', 'tester',
+    'ceo', 'cfo', 'cmo', 'coo', 'board_advisor', 'coordinator',
+    'content_designer', 'content_writer', 'financial_analyst', 'ops_planner'
+  ];
+  if (!validAgents.includes(agentType)) {
     return res.status(400).json({ error: "Invalid agent type" });
   }
 

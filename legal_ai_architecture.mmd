@@ -1,0 +1,104 @@
+graph TB
+    %% Styling definitions
+    classDef layer4 fill:#1a1a2e,stroke:#8052ff,stroke-width:2.5px,color:#ffffff
+    classDef layer3 fill:#162447,stroke:#00d2fc,stroke-width:2px,color:#ffffff
+    classDef layer2 fill:#1f4068,stroke:#f0a500,stroke-width:2px,color:#ffffff
+    classDef layer1 fill:#0f3460,stroke:#e43f5a,stroke-width:2px,color:#ffffff
+    classDef hitl fill:#3a1818,stroke:#ff4a4a,stroke-width:2.5px,color:#ffffff
+    classDef coreConstraint fill:#000000,stroke:#ffffff,stroke-width:2px,color:#ffffff
+
+    %% Global Constraint Header
+    Constraint["⚠️ Iron Triangle Constraint:<br>Accuracy First ➔ Speed Second ➔ Cost Third"]
+    class Constraint coreConstraint
+
+    %% LAYER 4: AGENT ORCHESTRATION
+    subgraph L4 [Layer 4 — Agent Orchestration: LangGraph & CrewAI]
+        direction TB
+        UserQuery([✉️ Legal Query]) --> IntentPlanner[Planner Agent]
+        
+        %% Orchestrator + Specialist Pattern
+        IntentPlanner --> SpecialistRouter{Specialist Routing}
+        SpecialistRouter -->|Research & Analysis| LegalAnalyst[Legal Analyst Agent]
+        SpecialistRouter -->|Drafting Documents| DraftingAgent[Drafting Agent]
+        SpecialistRouter -->|Precedent Lookup| ResearchAgent[Research Agent]
+        SpecialistRouter -->|Statutory Checks| ComplianceAgent[Compliance Agent]
+        
+        LegalAnalyst & DraftingAgent & ResearchAgent & ComplianceAgent --> VerificationAgent[Verification Agent]
+        VerificationAgent --> Critic[Critic Agent]
+        
+        %% Human in the loop Checkpoint
+        Critic --> HITLCheck{🛑 Mandatory HITL Checkpoint}
+    end
+    class IntentPlanner,SpecialistRouter,LegalAnalyst,DraftingAgent,ResearchAgent,ComplianceAgent,VerificationAgent,Critic layer4
+    class HITLCheck hitl
+
+    %% LAYER 3: RETRIEVAL ENGINE
+    subgraph L3 [Layer 3 — Retrieval Engine: 5-Stage Pipeline]
+        direction TB
+        QueryUnderstand[1. Query Understanding & Classification]
+        HyDE[2. HyDE for Sparse Queries]
+        HybridSearch[3. Hybrid Search: BM25 + Dense RRF]
+        GraphRAG[4. GraphRAG for Precedent Chains]
+        Reranker[5. Cross-Encoder Reranking]
+        
+        %% Hallucination Defenses
+        CRAG[Corrective RAG: CRAG]
+        MetaCross[Metadata Cross-Reference Index]
+        
+        QueryUnderstand --> HyDE
+        HyDE --> HybridSearch & GraphRAG
+        HybridSearch & GraphRAG --> Reranker
+        Reranker --> CRAG
+        CRAG --> MetaCross
+    end
+    class QueryUnderstand,HyDE,HybridSearch,GraphRAG,Reranker,CRAG,MetaCross layer3
+
+    %% Connections from Orchestration to Retrieval
+    ResearchAgent & ComplianceAgent -->|Retrieve context| QueryUnderstand
+    MetaCross -->|Filtered & Verified Context| VerificationAgent
+
+    %% LAYER 2: KNOWLEDGE STORE
+    subgraph L2 [Layer 2 — Knowledge Store: Namespaced Legal Corpus]
+        direction LR
+        db_qdrant[(Qdrant:<br>Primary Hybrid/Vector Search)]
+        db_scale[(pgvectorscale:<br>High-Throughput Search)]
+        db_redis[(Redis 8.0:<br>Semantic Cache)]
+        db_neo4j[(Neo4j:<br>Precedent Graph Store)]
+    end
+    class db_qdrant,db_scale,db_redis,db_neo4j layer2
+
+    %% Connections from Retrieval to Databases
+    HybridSearch --> db_qdrant & db_scale
+    GraphRAG --> db_neo4j
+    QueryUnderstand --> db_redis
+
+    %% LAYER 1: LLM INFERENCE ENGINE
+    subgraph L1 [Layer 1 — LLM Inference Engine: Three-Tier Model Serving]
+        direction TB
+        %% Tiered Models
+        subgraph Tiers [Model Tiers]
+            Tier1[Tier 1 Frontier Reasoning:<br>Claude 3.5 Sonnet / GPT-4o]
+            Tier2[Tier 2 Fast Open-Source:<br>Llama 3.1 70B / Mistral Large]
+            Tier3[Tier 3 Ultra-fast Small:<br>Qwen3-8B / Mistral 7B]
+        end
+        
+        %% Serving Infrastructure
+        subgraph Serving [Inference serving tech]
+            vLLM[vLLM: PagedAttention, Continuous Batching, Quantization]
+            Groq[Groq LPU Architecture: 150+ tokens/s]
+            LoRAX[LoRAX: Multi-LoRA serving<br>28 state-specific legal adapters]
+            SpecDec[Speculative Decoding]
+        end
+    end
+    class Tier1,Tier2,Tier3,vLLM,Groq,LoRAX,SpecDec layer1
+
+    %% Connection from Tiers to Orchestrator/Specialists
+    IntentPlanner -.-> Tier1
+    Critic -.-> Tier1
+    LegalAnalyst & DraftingAgent -.-> Tier2
+    ResearchAgent & ComplianceAgent -.-> Tier2
+    QueryUnderstand -.-> Tier3
+
+    %% HITL Exit
+    HITLCheck -->|APPROVED| Filing([🏁 Final Legal Draft / Notice / Opinion])
+    class Filing hitl
