@@ -38,3 +38,8 @@ When tasked with verifying code:
   - Precise console log or stack trace snippets for any failing assertions.
   - Actionable instructions for the developer on how to fix the issue.
 - Avoid conversational filler. Be direct and fact-based.
+
+## Obsidian Backlinks
+- System Hub: [[SWARM_MAP.md]]
+- Target Verification: [[prompts/developer.md|Developer Agent]]
+- Downstream Audit: [[prompts/reviewer.md|Reviewer Agent]]

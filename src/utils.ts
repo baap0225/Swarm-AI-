@@ -243,3 +243,49 @@ export function normalizeTasks(taskList: TaskSpec[]): TaskSpec[] {
     };
   });
 }
+
+/**
+ * Injects Ponytail necessity sweep tasks immediately after any developer task,
+ * and updates dependency routing accordingly.
+ */
+export function injectPonytailTasks(tasks: TaskSpec[], ponytailEnabled: boolean): TaskSpec[] {
+  if (!ponytailEnabled) {
+    return tasks;
+  }
+
+  const result: TaskSpec[] = [];
+  const dependencyMap = new Map<string, string>();
+
+  for (const task of tasks) {
+    const originalId = task.id || `task_${Math.random().toString(36).substring(2, 9)}`;
+    const currentTask = { ...task, id: originalId };
+
+    if (currentTask.dependsOn) {
+      currentTask.dependsOn = currentTask.dependsOn.map(dep => dependencyMap.get(dep) ?? dep);
+    }
+
+    result.push(currentTask);
+
+    if (currentTask.assignee === 'developer') {
+      const ponytailTaskId = `${originalId}_ponytail`;
+      
+      dependencyMap.set(originalId, ponytailTaskId);
+      dependencyMap.set(currentTask.title, `Ponytail Necessity Sweep (${currentTask.title})`);
+
+      result.push({
+        id: ponytailTaskId,
+        title: `Ponytail Necessity Sweep (${currentTask.title})`,
+        description: `Perform a code necessity sweep on the implementation. Read the requirements/specifications and examine the code files modified or created by the developer in the task: "${currentTask.title}".
+For each function, block, or non-trivial line, ask a single yes/no necessity check against the current task requirement: "Is this line/block required to satisfy the stated requirement, or is it speculative/redundant/dead code?"
+Strip or flag anything answered "no" — auto-remove clearly unnecessary lines (unused imports, redundant checks, speculative abstractions not requested).
+Do this as a single batched pass per code file.
+Output a "## Removed for necessity" note listing what was cut and why, for the user to review.`,
+        assignee: 'ponytail',
+        dependsOn: [originalId],
+      });
+    }
+  }
+
+  return result;
+}
+

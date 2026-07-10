@@ -2,6 +2,8 @@ import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
+import { promises as fs } from 'node:fs';
+import { sessionTraces } from './src/observability';
 
 // 1. Force vibe.ts not to execute immediately when imported
 process.env.VIBE_IN_PROCESS = 'true';
@@ -153,6 +155,10 @@ app.post('/api/chat', (req, res) => {
         isInteractive: false,
         onLog: (msg) => {
           broadcastToSession(activeSessionId, { type: 'log', message: msg });
+        },
+        sessionId: activeSessionId,
+        onTrace: (trace) => {
+          broadcastToSession(activeSessionId, { type: 'trace', trace });
         }
       });
 
@@ -194,6 +200,26 @@ app.post('/api/chat', (req, res) => {
   });
 });
 
+// Traces retrieval endpoint
+app.get('/api/traces/:sessionId', async (req, res) => {
+  const { sessionId } = req.params;
+  
+  if (sessionTraces[sessionId]) {
+    return res.json({ sessionId, traces: sessionTraces[sessionId] });
+  }
+
+  try {
+    const traceFilePath = path.join(__dirname, '.traces', `${sessionId}.json`);
+    const data = await fs.readFile(traceFilePath, 'utf8');
+    const parsed = JSON.parse(data);
+    return res.json({ sessionId, traces: parsed });
+  } catch (err) {
+    // Ignore error and fall back
+  }
+
+  return res.json({ sessionId, traces: [] });
+});
+
 // Agent selection endpoint
 app.post('/api/chat/:sessionId/agent', (req, res) => {
   const { sessionId } = req.params;
@@ -204,7 +230,7 @@ app.post('/api/chat/:sessionId/agent', (req, res) => {
   }
 
   const validAgents = [
-    'developer', 'architect', 'designer', 'tester',
+    'developer', 'architect', 'designer', 'tester', 'ponytail',
     'ceo', 'cfo', 'cmo', 'coo', 'board_advisor', 'coordinator',
     'content_designer', 'content_writer', 'financial_analyst', 'ops_planner'
   ];

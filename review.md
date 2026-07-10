@@ -33,3 +33,8 @@
 2. Implement missing JavaScript features
 3. Test across browsers
 4. Final QA review
+
+## Obsidian Backlinks
+- Author: [[prompts/reviewer.md|Reviewer Agent]]
+- System Hub: [[SWARM_MAP.md]]
+- Target: [[prompts/developer.md|Developer Agent]]

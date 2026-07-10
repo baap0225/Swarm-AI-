@@ -777,6 +777,8 @@ export interface LLMCallTrace extends TraceEventBase {
     readonly phase?: 'turn' | 'summary';
     readonly turn: number;
     readonly tokens: TokenUsage;
+    readonly prompt?: any;
+    readonly response?: any;
 }
 /** Emitted for each tool execution. */
 export interface ToolCallTrace extends TraceEventBase {

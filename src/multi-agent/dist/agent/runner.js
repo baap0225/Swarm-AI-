@@ -283,6 +283,8 @@ export class AgentRunner {
                 startMs: summaryStartMs,
                 endMs: summaryEndMs,
                 durationMs: summaryEndMs - summaryStartMs,
+                prompt: summaryInput,
+                response: summaryResponse.content,
             });
         }
         const summaryText = extractText(summaryResponse.content).trim();
@@ -488,6 +490,8 @@ export class AgentRunner {
                         startMs: llmStartMs,
                         endMs: llmEndMs,
                         durationMs: llmEndMs - llmStartMs,
+                        prompt: conversationMessages,
+                        response: response.content,
                     });
                 }
                 totalUsage = addTokenUsage(totalUsage, response.usage);

@@ -76,9 +76,12 @@ Every DoD must be verified with a test or link:
 - **Friday retro:** Friday at 4:30 PM IST. Review sprint velocity (completed vs total tasks) and update the operations risk log.
 
 ## Obsidian Backlinks
-- Strategy: [[strategy.md]]
-- Operations Roadmap: [[operations.md]]
-```
+- System Hub: [[SWARM_MAP.md]]
+- Supervisor: [[prompts/coo.md|COO Agent]]
+- Input Plans: [[strategy.md]], [[operations.md]]
+- Output Deliverable: [[weekly_plan.md]]
+
+*When writing to weekly_plan.md, always append a '## Obsidian Backlinks' section linking back to [[prompts/ops_planner.md]] and [[SWARM_MAP.md]].*
 
 ---
 

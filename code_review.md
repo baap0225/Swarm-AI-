@@ -62,3 +62,8 @@ This review covers the entire codebase, focusing on security, architecture, and 
 
 - **Observation**: The `greet` function and its tests are well-written but feel disconnected from the core multi-agent application. They appear to be an artifact of a tutorial or a test case for the agent itself.
 - **Recommendation**: If this component is not integral to the main application's purpose, consider moving it to a separate `examples` or `test-cases` directory to clarify its role. If it is a demonstration of the agent's output, this is fine, but the repository structure could be clearer.
+
+## Obsidian Backlinks
+- Author: [[prompts/architect.md|Architect Agent]]
+- System Hub: [[SWARM_MAP.md]]
+- Context Spec: [[architecture.md]]

@@ -2,11 +2,12 @@ import { createInterface } from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 import { getLocalMemoryContext, addLocalMemory } from './memory';
 import { determineModelRouting, applyModelRouting } from './router';
-import { extractRubric, RubricMiddleware, DeepAgent } from './rubric';
+import { extractRubric, RubricMiddleware, DeepAgent, shouldIncludeDesigner, shouldIncludeTester } from './rubric';
 import type { AgentConfig, OpenMultiAgent } from './multi-agent';
 import { ceo, cfo, cmo, coo, productReviewer, coordinator, contentDesigner, contentWriter, financialAnalyst, opsPlanner } from './business_agents';
 import { runParallelSwarm, buildVirtualCompanySwarm } from './swarm_orchestrator';
 import { formatCacheStats, parseCacheStats } from './cache';
+import { injectPonytailTasks } from './utils';
 
 
 /**
@@ -15,7 +16,7 @@ import { formatCacheStats, parseCacheStats } from './cache';
  */
 export async function startInteractiveChat(
   orchestrator: OpenMultiAgent,
-  agents: { architect: AgentConfig; developer: AgentConfig; reviewer: AgentConfig; designer: AgentConfig; tester: AgentConfig },
+  agents: { architect: AgentConfig; developer: AgentConfig; reviewer: AgentConfig; designer: AgentConfig; tester: AgentConfig; ponytail: AgentConfig },
 ): Promise<void> {
   const rl = createInterface({ input, output });
   console.log("\n==========================================");
@@ -46,7 +47,9 @@ export async function startInteractiveChat(
 
     try {
       // 1. Smart Model Routing
-      const routing = await determineModelRouting(orchestrator, goalWithoutRubric);
+      const routing = await determineModelRouting(orchestrator, goalWithoutRubric, async (q) => {
+        return await rl.question(`\n❓ ${q}\n👤 You > `);
+      });
 
       const memoryContext = await getLocalMemoryContext(goalWithoutRubric);
       if (memoryContext) {
@@ -152,11 +155,15 @@ COMPLETENESS & ANTI-LAZY RULES:
 
       applyModelRouting(routing, agents.architect, agents.developer, agents.reviewer);
 
+      const ponytailEnabled = process.env.PONYTAIL_ENABLED === 'true' || process.env.ponytail_enabled === 'true';
+
       // 2. Dynamic Team Creation with Routed Configs
       const teamName = `vibe-squad-${Math.random().toString(36).substring(2, 9)}`;
       const team = orchestrator.createTeam(teamName, {
         name: teamName,
-        agents: [agents.architect, agents.developer, agents.reviewer, agents.designer, agents.tester],
+        agents: ponytailEnabled
+          ? [agents.architect, agents.developer, agents.reviewer, agents.designer, agents.tester, agents.ponytail]
+          : [agents.architect, agents.developer, agents.reviewer, agents.designer, agents.tester],
         sharedMemory: true,
       });
 
@@ -243,16 +250,18 @@ COMPLETENESS & ANTI-LAZY RULES:
         });
       }
 
-      for (const task of tasks) {
+      const finalTasks = injectPonytailTasks(tasks, ponytailEnabled);
+      for (const task of finalTasks) {
         console.log(`- ${task.title} [${task.id}] → ${task.assignee}`);
       }
-      const result = await orchestrator.runTasks(team, tasks);
+      const result = await orchestrator.runTasks(team, finalTasks);
       console.log(formatCacheStats(parseCacheStats(result.totalTokenUsage)));
 
       const coordinatorOutput = result.agentResults.get('coordinator')?.output;
       const architectOutput = result.agentResults.get('architect')?.output;
       const developerOutput = result.agentResults.get('developer')?.output;
       const reviewerOutput = result.agentResults.get('reviewer')?.output;
+      const ponytailOutput = result.agentResults.get('ponytail')?.output;
 
       if (coordinatorOutput) {
         console.log('\n[coordinator output]\n' + coordinatorOutput);
@@ -265,6 +274,9 @@ COMPLETENESS & ANTI-LAZY RULES:
       }
       if (reviewerOutput) {
         console.log('\n[reviewer output]\n' + reviewerOutput);
+      }
+      if (ponytailOutput) {
+        console.log('\n[ponytail output]\n' + ponytailOutput);
       }
 
       if (result.success) {

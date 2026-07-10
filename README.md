@@ -1,5 +1,8 @@
 # Agentic Swarm Workspace & Node.js Utility
 
+> [!NOTE]
+> **Obsidian Users**: Open the [[SWARM_MAP.md|SWARM_MAP]] dashboard note to view the visual model of the Multi-Agent Swarms and navigate the codebase using the interactive Graph View.
+
 This workspace contains a local **Multi-Agent Swarm Orchestrator** powered by the Open Multi-Agent framework, running on the Gemini API (via OpenAI-compatible routing). 
 
 Additionally, it includes a simple browser-based **n8n Workflow Script Builder** utility.

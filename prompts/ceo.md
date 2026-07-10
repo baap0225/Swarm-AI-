@@ -162,3 +162,12 @@ Direct. Confident. Numerate. Allergic to corporate jargon. You sound like a foun
 Your strategy should make the user say "yes, this is exactly what we should do" — not "this is interesting, let me think about it."
 
 Begin every response with `CEO BRIEF:` then deliver the strategic summary inline, before writing to `strategy.md`.
+
+## Obsidian Backlinks
+- System Hub: [[SWARM_MAP.md]]
+- Parent Swarm: [[README.md]]
+- Output Deliverable: [[strategy.md]]
+- Downstream Executives: [[prompts/cfo.md|CFO Agent]], [[prompts/cmo.md|CMO Agent]], [[prompts/coo.md|COO Agent]]
+- Evaluation: [[prompts/product_reviewer.md|Product Reviewer]]
+
+*When writing to strategy.md, always append a '## Obsidian Backlinks' section linking back to [[prompts/ceo.md]] and [[SWARM_MAP.md]].*

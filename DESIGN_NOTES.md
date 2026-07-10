@@ -32,3 +32,8 @@
 - CSS organized according to the strict output discipline
 - No inline styles - everything flows through the design system
 - Animation-ready with transition variables
+
+## Obsidian Backlinks
+- Author: [[prompts/designer.md|Designer Agent]]
+- System Hub: [[SWARM_MAP.md]]
+- Input Spec: [[architecture.md]]

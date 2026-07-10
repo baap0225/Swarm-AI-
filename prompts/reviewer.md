@@ -33,3 +33,11 @@ Calculate and output the following scores on a scale of 0.0 to 1.0 (with a brief
 ### ⚡ COMPLETENESS & ANTI-LAZY RULES:
 *   **No Half-baked Auditing**: You MUST NOT provide a partial review or leave a conversational response promising to review files later.
 *   **Exhaustive Code Inspection**: Use your tools (`glob`, `file_read`, `grep`) to inspect the complete contents of all modified and referenced files. Verify that the implemented code meets 100% of the specifications and has no hidden bugs before generating your final scorecard and report.
+
+## Obsidian Backlinks
+- System Hub: [[SWARM_MAP.md]]
+- Target Audited: [[prompts/developer.md|Developer Agent]]
+- Target Verified: [[prompts/tester.md|Tester Agent]]
+- Output Spec: [[review.md]]
+
+*When writing to review.md, always append a '## Obsidian Backlinks' section linking back to [[prompts/reviewer.md]] and [[SWARM_MAP.md]].*

@@ -2,10 +2,12 @@ import './src/load-env';
 import { join } from 'node:path';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { randomUUID } from 'node:crypto';
+import { startLangsmithSessionRun, endLangsmithSessionRun, logTrace } from './src/observability';
 import type { OrchestratorEvent } from './src/multi-agent';
-import { architect, developer, reviewer, designer, tester } from './src/agents';
+import { architect, developer, reviewer, designer, tester, ponytail } from './src/agents';
 import { getLocalMemoryContext, addLocalMemory } from './src/memory';
-import { listWorkspaceFiles, ensureDemoArtifacts, loadTasksFromFile, normalizeTasks } from './src/utils';
+import { listWorkspaceFiles, ensureDemoArtifacts, loadTasksFromFile, normalizeTasks, injectPonytailTasks } from './src/utils';
 import { startInteractiveChat } from './src/chat';
 import { determineModelRouting, applyModelRouting } from './src/router';
 import { RubricMiddleware, DeepAgent, runAgentWithRubric, extractRubric, shouldIncludeDesigner, shouldIncludeTester } from './src/rubric';
@@ -22,6 +24,9 @@ export interface VibeSessionOptions {
   goal?: string;
   isInteractive?: boolean;
   onLog?: (message: string) => void;
+  sessionId?: string;
+  onTrace?: (trace: any) => void;
+  ponytail_enabled?: boolean;
 }
 
 export interface VibeSessionResult {
@@ -102,6 +107,23 @@ function handleProgress(event: OrchestratorEvent): void {
 // 2. MAIN SWARM INITIALIZER AND PROCESSOR
 // ============================================================================
 export async function runVibeSession(options?: VibeSessionOptions): Promise<VibeSessionResult> {
+  const sessionId = options?.sessionId || randomUUID();
+  const rawGoal = options?.goal?.trim() || '';
+  
+  await startLangsmithSessionRun(sessionId, rawGoal || 'Workspace Swarm Run');
+  
+  let finalResult: VibeSessionResult = { success: false, output: 'Execution failed.' };
+  try {
+    finalResult = await runVibeSessionInner({ ...options, sessionId }, sessionId);
+    return finalResult;
+  } finally {
+    if (finalResult && finalResult.output) {
+      await endLangsmithSessionRun(sessionId, finalResult.output);
+    }
+  }
+}
+
+async function runVibeSessionInner(options: VibeSessionOptions, sessionId: string): Promise<VibeSessionResult> {
   // Bind the logging callback if provided
   activeLogCallback = options?.onLog;
 
@@ -120,6 +142,12 @@ export async function runVibeSession(options?: VibeSessionOptions): Promise<Vibe
     defaultApiKey: OPENROUTER_API_KEY,
     maxConcurrency: 2,
     onProgress: handleProgress,
+    onTrace: async (event) => {
+      const logged = await logTrace(sessionId, event);
+      if (logged && options?.onTrace) {
+        options.onTrace(logged);
+      }
+    }
   });
 
   const taskList = await loadTasksFromFile();
@@ -148,7 +176,7 @@ export async function runVibeSession(options?: VibeSessionOptions): Promise<Vibe
   const envGoal = process.env.VIBE_GOAL?.trim();
   const rawGoal = options?.goal?.trim() ?? (cliGoal || envGoal);
 
-  const { goalWithoutRubric, rubric } = extractRubric(rawGoal);
+  const { goalWithoutRubric, rubric } = extractRubric(rawGoal ?? '');
   const customGoal = goalWithoutRubric;
 
   const isInteractive = 
@@ -160,7 +188,7 @@ export async function runVibeSession(options?: VibeSessionOptions): Promise<Vibe
     );
 
   if (isInteractive) {
-    await startInteractiveChat(orchestrator, { architect, developer, reviewer, designer, tester });
+    await startInteractiveChat(orchestrator, { architect, developer, reviewer, designer, tester, ponytail });
     return {
       success: true,
       output: 'Interactive session completed.',
@@ -178,7 +206,25 @@ export async function runVibeSession(options?: VibeSessionOptions): Promise<Vibe
   }
 
   // 1. Run Smart Model Routing
-  const routing = await determineModelRouting(orchestrator, queryText);
+  const routing = await determineModelRouting(orchestrator, queryText, async (q) => {
+    if (!process.stdin.isTTY) {
+      return '';
+    }
+    try {
+      const readline = await import('node:readline/promises');
+      const rl = readline.createInterface({
+        input: process.stdin,
+        output: process.stdout,
+      });
+      try {
+        return await rl.question(`\n❓ ${q}\n👤 You > `);
+      } finally {
+        rl.close();
+      }
+    } catch {
+      return '';
+    }
+  });
 
   if (routing.isBusinessGoal) {
     log("⚡ Smart Routing: Detected business strategy/launch query. Spawning C-Suite Executive Swarm...");
@@ -301,11 +347,15 @@ COMPLETENESS & ANTI-LAZY RULES:
 
   applyModelRouting(routing, architect, developer, reviewer);
 
+  const ponytailEnabled = options?.ponytail_enabled ?? (process.env.PONYTAIL_ENABLED === 'true' || process.env.ponytail_enabled === 'true');
+
   // 2. Dynamically Create Team based on Routing Configs
   const teamName = `vibe-squad-${Math.random().toString(36).substring(2, 9)}`;
   const team = orchestrator.createTeam(teamName, {
     name: teamName,
-    agents: [architect, developer, reviewer, designer, tester],
+    agents: ponytailEnabled
+      ? [architect, developer, reviewer, designer, tester, ponytail]
+      : [architect, developer, reviewer, designer, tester],
     sharedMemory: true, 
   });
 
@@ -404,10 +454,11 @@ COMPLETENESS & ANTI-LAZY RULES:
       });
     }
 
-    for (const task of tasks) {
+    const finalTasks = injectPonytailTasks(tasks, ponytailEnabled);
+    for (const task of finalTasks) {
       log(`- ${task.title} [${task.id}] → ${task.assignee}`);
     }
-    result = await orchestrator.runTasks(team, tasks);
+    result = await orchestrator.runTasks(team, finalTasks);
 
     if (result.success && customGoal) {
       await addLocalMemory(`User successfully built/modified: "${customGoal}".`);
@@ -419,11 +470,19 @@ COMPLETENESS & ANTI-LAZY RULES:
       // Prepend memory context to the first task so the Architect starts with it.
       normalizedTasks[0].description = `${memoryContext}\n\n${normalizedTasks[0].description}`;
     }
-    for (const task of normalizedTasks) {
+    const finalTasks = injectPonytailTasks(normalizedTasks, ponytailEnabled);
+    for (const task of finalTasks) {
       const idLabel = task.id ? ` [${task.id}]` : '';
       log(`- ${task.title}${idLabel} → ${task.assignee ?? 'unassigned'}`);
     }
-    result = await orchestrator.runTasks(team, normalizedTasks);
+    result = await orchestrator.runTasks(team, finalTasks);
+  }
+
+  if (!result) {
+    return {
+      success: false,
+      output: 'No result generated.',
+    };
   }
 
   log(formatCacheStats(parseCacheStats(result.totalTokenUsage)));
@@ -432,6 +491,7 @@ COMPLETENESS & ANTI-LAZY RULES:
   const architectOutput = result.agentResults.get('architect')?.output;
   const developerOutput = result.agentResults.get('developer')?.output;
   const reviewerOutput = result.agentResults.get('reviewer')?.output;
+  const ponytailOutput = result.agentResults.get('ponytail')?.output;
 
   if (coordinatorOutput) {
     log('\n[coordinator output]\n' + coordinatorOutput);
@@ -447,6 +507,10 @@ COMPLETENESS & ANTI-LAZY RULES:
 
   if (reviewerOutput) {
     log('\n[reviewer output]\n' + reviewerOutput);
+  }
+
+  if (ponytailOutput) {
+    log('\n[ponytail output]\n' + ponytailOutput);
   }
 
   if (!customGoal) {

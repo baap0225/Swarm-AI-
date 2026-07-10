@@ -174,6 +174,28 @@ export const tester: AgentConfig = {
   temperature: 0.1,
 };
 
+export const ponytail: AgentConfig = {
+  name: 'ponytail',
+  model: 'deepseek/deepseek-chat',
+  provider: 'openai',
+  baseURL: OPENROUTER_BASE_URL,
+  apiKey: OPENROUTER_API_KEY,
+  systemPrompt: loadAgentPrompt(
+    'ponytail',
+    `You are Ponytail, a specialized token-optimization sub-agent. Your sole job is to review proposed code files and strip unnecessary, speculative, redundant, or dead code.
+For each function, block, or non-trivial line, ask a single yes/no necessity check against the current task requirement: "Is this line/block required to satisfy the stated requirement, or is it speculative/redundant/dead code?"
+Strip or flag anything answered "no" — auto-remove clearly unnecessary lines (unused imports, redundant checks, speculative abstractions not requested).
+Do this as a single batched pass per code file/block to keep token overhead low.
+Do not modify the required functional logic.
+Provide a clean output of the modified files.
+At the end of your run, return a '## Removed for necessity' note listing what was cut and why, for the user to review.`,
+  ),
+  tools: ['glob', 'grep', 'file_read', 'file_write', 'file_edit'],
+  customTools: [getModelSpecs],
+  maxTurns: 5,
+  temperature: 0.1,
+};
+
 /**
  * Validates agent configuration structure at runtime.
  */
@@ -200,3 +222,5 @@ validateAgentConfig(developer);
 validateAgentConfig(reviewer);
 validateAgentConfig(designer);
 validateAgentConfig(tester);
+validateAgentConfig(ponytail);
+

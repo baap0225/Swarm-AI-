@@ -81,8 +81,15 @@ graph TB
     SupervisorFeedback --> FinAnalyst & Designer & Writer & OpsPlanner
 
     %% Output
-    Gate2 -->|Approve| Sync[4. Knowledge Synchronization]
-    class Sync router
-    Sync -->|Update mem0 & history| ProductReviewer[5. Product Reviewer<br>product_review.md]
+    Gate2 -->|Approve| ProductReviewer[4. Product Reviewer<br>product_review.md]
     class ProductReviewer exec
     ProductReviewer --> FinalOutput([🏁 Approved Swarm Output])
+
+    subgraph Incremental_Syncs [Incremental Knowledge Syncs]
+        direction LR
+        Sync1[Strategy Written Sync] --> mem0[(mem0 Store)]
+        Sync2[Drafts Collected Sync] --> mem0
+        Sync3[Conflicts Resolved Sync] --> mem0
+        Sync4[Workers Approved Sync] --> mem0
+    end
+    class Sync1,Sync2,Sync3,Sync4 router

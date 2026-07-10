@@ -415,6 +415,13 @@ The following are explicitly forbidden in our content:
 - Generic startup speak: "leverage", "synergy", "ecosystem", "best-in-class"
 - Vague intensity: "revolutionary", "game-changing", "world-class", "cutting-edge"
 - Filler openings: "We are excited to announce", "We are thrilled to share"
-- Empty social proof: "Many customers love us"
 - AI giveaways: "in today's fast-paced world", "in this article, we will explore"
 - Vague verbs: "empower", "transform", "unlock potential"
+
+## Obsidian Backlinks
+- System Hub: [[SWARM_MAP.md]]
+- Supervisor: [[prompts/cmo.md|CMO Agent]]
+- Input Plans: [[strategy.md]], [[marketing.md]]
+- Output Deliverable: [[content_copy.md]]
+
+*When writing to content_copy.md, always append a '## Obsidian Backlinks' section linking back to [[prompts/content_writer.md]] and [[SWARM_MAP.md]].*

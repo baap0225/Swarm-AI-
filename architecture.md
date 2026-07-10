@@ -177,3 +177,8 @@ body {
     *   Verify all styles are applied correctly.
     *   Test chat functionality.
     *   Test responsiveness on different screen sizes.
+
+## Obsidian Backlinks
+- Author: [[prompts/architect.md|Architect Agent]]
+- System Hub: [[SWARM_MAP.md]]
+- Downstream: [[DESIGN_NOTES.md]]

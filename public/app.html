@@ -8,6 +8,194 @@
   <link rel="stylesheet" href="/css/app.css">
   <!-- Include marked.js for markdown rendering -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    /* ── Observability Traces Tab Styling ── */
+    #traces-view {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      height: calc(100vh - 180px);
+      overflow-y: auto;
+    }
+    .traces-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 1000px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .traces-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 12px;
+    }
+    .traces-header h2 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #fff;
+    }
+    .traces-summary {
+      display: flex;
+      gap: 20px;
+      font-size: 0.9rem;
+      color: hsl(215, 20%, 75%);
+    }
+    .traces-summary strong {
+      color: hsl(262, 80%, 70%);
+    }
+    .no-traces-placeholder {
+      padding: 40px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px dashed rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      color: hsl(215, 10%, 60%);
+      font-size: 0.95rem;
+    }
+    .trace-card {
+      background: rgba(30, 30, 45, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    .trace-card:hover {
+      border-color: rgba(128, 82, 255, 0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    .trace-card-header {
+      padding: 14px 20px;
+      background: rgba(255, 255, 255, 0.02);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .trace-card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .trace-badge-agent {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    /* Color coding per agent role */
+    .badge-agent-router { background: #5c6bc0; color: #fff; }
+    .badge-agent-ceo { background: #e57373; color: #fff; }
+    .badge-agent-cfo { background: #81c784; color: #fff; }
+    .badge-agent-cmo { background: #ffb74d; color: #fff; }
+    .badge-agent-coo { background: #4db6ac; color: #fff; }
+    .badge-agent-coordinator { background: #ba68c8; color: #fff; }
+    .badge-agent-grader { background: #ffd54f; color: #333; }
+    .badge-agent-supervisor { background: #f06292; color: #fff; }
+    .badge-agent-developer { background: #4fc3f7; color: #fff; }
+    .badge-agent-architect { background: #a1887f; color: #fff; }
+    .badge-agent-designer { background: #d4e157; color: #333; }
+    .badge-agent-tester { background: #90a4ae; color: #fff; }
+    .badge-agent-generic { background: rgba(255, 255, 255, 0.1); color: #fff; }
+
+    .trace-model-name {
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: hsl(215, 10%, 65%);
+    }
+    .trace-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.82rem;
+    }
+    .trace-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: hsl(215, 10%, 70%);
+    }
+    .trace-meta-item strong {
+      color: #fff;
+    }
+    .trace-cost-val {
+      color: hsl(140, 70%, 65%) !important;
+    }
+    .trace-card-content {
+      display: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(0, 0, 0, 0.2);
+    }
+    .trace-card.expanded .trace-card-content {
+      display: block;
+    }
+    .trace-io-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .trace-io-panel {
+      padding: 16px 20px;
+      background: rgba(20, 20, 30, 0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .trace-panel-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: hsl(215, 20%, 55%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 6px;
+    }
+    .trace-panel-body {
+      font-size: 0.85rem;
+      line-height: 1.5;
+      overflow-y: auto;
+      max-height: 350px;
+      white-space: pre-wrap;
+      font-family: monospace;
+      color: hsl(215, 15%, 85%);
+    }
+    .trace-msg-bubble {
+      margin-bottom: 12px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.04);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .trace-msg-role {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      display: inline-block;
+    }
+    .role-user { color: hsl(200, 80%, 70%); }
+    .role-assistant { color: hsl(262, 80%, 75%); }
+    .role-system { color: hsl(35, 80%, 70%); }
+    
+    .trace-chevron {
+      font-size: 0.75rem;
+      color: hsl(215, 10%, 50%);
+      transition: transform 0.2s;
+    }
+    .trace-card.expanded .trace-chevron {
+      transform: rotate(90deg);
+    }
+  </style>
 </head>
 <body>
   <div class="app-wrapper">
@@ -75,6 +263,7 @@
         <div class="header-tabs">
           <button id="btn-tab-chat" class="header-tab-btn active" onclick="switchTab('chat')">CHAT PANEL</button>
           <button id="btn-tab-map" class="header-tab-btn" onclick="switchTab('map')">SWARM MINDTREE</button>
+          <button id="btn-tab-traces" class="header-tab-btn" onclick="switchTab('traces')">OBSERVABILITY TRACES</button>
         </div>
         
         <div id="agent-selector" class="agent-selector">
@@ -112,6 +301,21 @@
                 </ul>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+      
+      <div id="traces-view" class="tab-panel">
+        <div class="traces-container">
+          <div class="traces-header">
+            <h2>Execution Traces</h2>
+            <div class="traces-summary" id="traces-summary-stats">
+              <span>Total Calls: <strong id="trace-count">0</strong></span>
+              <span>Total Cost: <strong id="trace-cost">$0.000000</strong></span>
+            </div>
+          </div>
+          <div class="traces-list" id="traces-list-container">
+            <div class="no-traces-placeholder">No trace logs for this session yet. Run a prompt to see LLM calls in real-time.</div>
           </div>
         </div>
       </div>
@@ -154,6 +358,9 @@
           } 
           else if (data.type === 'chat') {
             renderMessage(data.message);
+          }
+          else if (data.type === 'trace') {
+            appendTrace(data.trace);
           }
           else if (data.type === 'log') {
             addLog(data.message);
@@ -394,7 +601,7 @@
       if (tabId === 'chat') {
         document.getElementById('btn-tab-chat').classList.add('active');
         document.getElementById('chat-view').classList.add('active-panel');
-      } else {
+      } else if (tabId === 'map') {
         document.getElementById('btn-tab-map').classList.add('active');
         document.getElementById('map-view').classList.add('active-panel');
         if (mindtreeInstance) {
@@ -404,12 +611,200 @@
           mindtreeInstance.canvas.height = mindtreeInstance.height;
           mindtreeInstance.starfield.resize(mindtreeInstance.width, mindtreeInstance.height);
         }
+      } else if (tabId === 'traces') {
+        document.getElementById('btn-tab-traces').classList.add('active');
+        document.getElementById('traces-view').classList.add('active-panel');
+        loadHistoricalTraces();
       }
     }
     
+    let sessionTraces = [];
+
+    function loadHistoricalTraces() {
+      if (!currentSessionId) {
+        renderTracesPlaceholder();
+        return;
+      }
+
+      fetch(`/api/traces/${currentSessionId}`)
+        .then(res => res.json())
+        .then(data => {
+          sessionTraces = data.traces || [];
+          renderTraces();
+        })
+        .catch(err => {
+          addLog(`Error loading traces: ${err.message}`, 'error');
+        });
+    }
+
+    function renderTracesPlaceholder() {
+      const container = document.getElementById('traces-list-container');
+      if (container) {
+        container.innerHTML = `
+          <div class="no-traces-placeholder">No trace logs for this session yet. Run a prompt to see LLM calls in real-time.</div>
+        `;
+      }
+      const countEl = document.getElementById('trace-count');
+      if (countEl) countEl.textContent = '0';
+      const costEl = document.getElementById('trace-cost');
+      if (costEl) costEl.textContent = '$0.000000';
+    }
+
+    function renderTraces() {
+      const container = document.getElementById('traces-list-container');
+      if (!container) return;
+      
+      container.innerHTML = '';
+
+      if (sessionTraces.length === 0) {
+        renderTracesPlaceholder();
+        return;
+      }
+
+      let totalCost = 0;
+      sessionTraces.forEach((trace, idx) => {
+        totalCost += trace.costUsd || 0;
+        const card = createTraceCard(trace, idx);
+        container.appendChild(card);
+      });
+
+      const countEl = document.getElementById('trace-count');
+      if (countEl) countEl.textContent = sessionTraces.length;
+      const costEl = document.getElementById('trace-cost');
+      if (costEl) costEl.textContent = '$' + totalCost.toFixed(6);
+    }
+
+    function appendTrace(trace) {
+      if (sessionTraces.some(t => t.timestamp === trace.timestamp && t.agent === trace.agent && t.turn === trace.turn)) {
+        return;
+      }
+      sessionTraces.push(trace);
+      
+      const container = document.getElementById('traces-list-container');
+      if (!container) return;
+      
+      const placeholder = container.querySelector('.no-traces-placeholder');
+      if (placeholder) {
+        container.innerHTML = '';
+      }
+
+      const card = createTraceCard(trace, sessionTraces.length - 1);
+      container.appendChild(card);
+
+      let totalCost = sessionTraces.reduce((sum, t) => sum + (t.costUsd || 0), 0);
+      const countEl = document.getElementById('trace-count');
+      if (countEl) countEl.textContent = sessionTraces.length;
+      const costEl = document.getElementById('trace-cost');
+      if (costEl) costEl.textContent = '$' + totalCost.toFixed(6);
+    }
+
+    function createTraceCard(trace, index) {
+      const card = document.createElement('div');
+      card.className = 'trace-card';
+      
+      const agentClean = (trace.agent || 'generic').toLowerCase();
+      const badgeClass = `badge-agent-${agentClean}`;
+
+      card.innerHTML = `
+        <div class="trace-card-header" onclick="toggleTraceCard(this)">
+          <div class="trace-card-title-group">
+            <span class="trace-chevron">▶</span>
+            <span class="trace-badge-agent ${badgeClass}">${trace.agent}</span>
+            <span class="trace-model-name">${trace.model}</span>
+          </div>
+          <div class="trace-card-meta">
+            <div class="trace-meta-item">Turn: <strong>#${trace.turn}</strong></div>
+            <div class="trace-meta-item">Phase: <strong>${trace.phase}</strong></div>
+            <div class="trace-meta-item">Duration: <strong>${trace.latencyMs}ms</strong></div>
+            <div class="trace-meta-item">Tokens: <strong>${trace.inputTokens + trace.outputTokens}</strong></div>
+            <div class="trace-meta-item">Cost: <strong class="trace-cost-val">$${(trace.costUsd || 0).toFixed(6)}</strong></div>
+          </div>
+        </div>
+        <div class="trace-card-content">
+          <div class="trace-io-split">
+            <div class="trace-io-panel">
+              <div class="trace-panel-title">Input Prompt (System & Context)</div>
+              <div class="trace-panel-body">${renderPromptBody(trace.prompt)}</div>
+            </div>
+            <div class="trace-io-panel">
+              <div class="trace-panel-title">Output Response</div>
+              <div class="trace-panel-body">${renderResponseBody(trace.response)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      return card;
+    }
+
+    function toggleTraceCard(headerElement) {
+      const card = headerElement.parentElement;
+      card.classList.toggle('expanded');
+      const chevron = headerElement.querySelector('.trace-chevron');
+      if (card.classList.contains('expanded')) {
+        chevron.textContent = '▼';
+      } else {
+        chevron.textContent = '▶';
+      }
+    }
+
+    function renderPromptBody(prompt) {
+      if (!prompt) return 'No prompt logged.';
+      if (typeof prompt === 'string') return escapeHtml(prompt);
+      
+      if (Array.isArray(prompt)) {
+        return prompt.map(msg => {
+          const roleClass = `role-${msg.role}`;
+          let content = '';
+          if (typeof msg.content === 'string') {
+            content = msg.content;
+          } else if (Array.isArray(msg.content)) {
+            content = msg.content.map(block => {
+              if (block.type === 'text') return block.text;
+              if (block.type === 'tool_use') return `🔧 Tool Use: ${block.name} (ID: ${block.id})\nInput: ${JSON.stringify(block.input, null, 2)}`;
+              if (block.type === 'tool_result') return `📝 Tool Result (ID: ${block.tool_use_id}):\n${block.content}`;
+              return JSON.stringify(block);
+            }).join('\n\n');
+          }
+          return `
+            <div class="trace-msg-bubble">
+              <span class="trace-msg-role ${roleClass}">${msg.role}</span>
+              <div>${escapeHtml(content)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      return escapeHtml(JSON.stringify(prompt, null, 2));
+    }
+
+    function renderResponseBody(response) {
+      if (!response) return 'No response logged.';
+      if (typeof response === 'string') return escapeHtml(response);
+
+      if (Array.isArray(response)) {
+        return response.map(block => {
+          if (block.type === 'text') {
+            return `<div class="trace-msg-bubble"><span class="trace-msg-role role-assistant">assistant text</span><div>${escapeHtml(block.text)}</div></div>`;
+          } else if (block.type === 'tool_use') {
+            return `
+              <div class="trace-msg-bubble" style="border-color: rgba(255, 213, 79, 0.2); background: rgba(255, 213, 79, 0.02);">
+                <span class="trace-msg-role" style="color: #ffd54f;">🔧 tool call: ${block.name}</span>
+                <div style="font-family: monospace; white-space: pre;">ID: ${block.id}\nInput: ${escapeHtml(JSON.stringify(block.input, null, 2))}</div>
+              </div>
+            `;
+          }
+          return `<div class="trace-msg-bubble"><div>${escapeHtml(JSON.stringify(block))}</div></div>`;
+        }).join('');
+      }
+
+      return escapeHtml(JSON.stringify(response, null, 2));
+    }
+
     let mindtreeInstance = null;
     window.addEventListener('DOMContentLoaded', () => {
       mindtreeInstance = new SwarmMindtree('mindtree-canvas');
+      renderTracesPlaceholder();
     });
     
     // Initialize
