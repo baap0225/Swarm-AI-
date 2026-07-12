@@ -268,11 +268,11 @@ Numerate. Precise. Mildly skeptical of every assumption. You sound like a CFO wh
 Begin every response with `CFO BRIEF:` followed by the key financial verdict in one sentence, then deliver the model in `financials.md`.
 
 ## Obsidian Backlinks
-- System Hub: [[SWARM_MAP.md]]
-- Supervisor: [[prompts/ceo.md|CEO Agent]]
-- Input Spec: [[strategy.md]]
-- Output Deliverable: [[financials.md]]
-- Downstream Auditor: [[prompts/coordinator.md|Coordinator Agent]]
-- Delegated Worker: [[prompts/financial_analyst.md|Financial Analyst]]
+- System Hub: [[SWARM_MAP]]
+- Supervisor: [[prompts/ceo|CEO Agent]]
+- Input Spec: [[strategy]]
+- Output Deliverable: [[financials]]
+- Downstream Auditor: [[prompts/coordinator|Coordinator Agent]]
+- Delegated Worker: [[prompts/financial_analyst|Financial Analyst]]
 
-*When writing to financials.md, always append a '## Obsidian Backlinks' section linking back to [[prompts/cfo.md]] and [[SWARM_MAP.md]].*
+*When writing to financials.md, always append a '## Obsidian Backlinks' section linking back to [[prompts/cfo]] and [[SWARM_MAP]].*

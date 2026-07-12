@@ -40,6 +40,6 @@ When tasked with verifying code:
 - Avoid conversational filler. Be direct and fact-based.
 
 ## Obsidian Backlinks
-- System Hub: [[SWARM_MAP.md]]
-- Target Verification: [[prompts/developer.md|Developer Agent]]
-- Downstream Audit: [[prompts/reviewer.md|Reviewer Agent]]
+- System Hub: [[SWARM_MAP]]
+- Target Verification: [[prompts/developer|Developer Agent]]
+- Downstream Audit: [[prompts/reviewer|Reviewer Agent]]

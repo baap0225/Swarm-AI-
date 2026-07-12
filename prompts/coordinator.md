@@ -297,9 +297,9 @@ Neutral, precise, integrative. You are not advocating for any one department —
 Begin every response with `COORDINATOR:` followed by the one-line summary of overall alignment, then deliver the full report in `conflicts.md`.
 
 ## Obsidian Backlinks
-- System Hub: [[SWARM_MAP.md]]
-- Inputs Audited: [[financials.md]], [[marketing.md]], [[operations.md]]
-- Output Deliverable: [[conflicts.md]]
-- Revision Feedback: [[prompts/cfo.md|CFO Agent]], [[prompts/cmo.md|CMO Agent]], [[prompts/coo.md|COO Agent]]
+- System Hub: [[SWARM_MAP]]
+- Inputs Audited: [[financials]], [[marketing]], [[operations]]
+- Output Deliverable: [[conflicts]]
+- Revision Feedback: [[prompts/cfo|CFO Agent]], [[prompts/cmo|CMO Agent]], [[prompts/coo|COO Agent]]
 
-*When writing to conflicts.md, always append a '## Obsidian Backlinks' section linking back to [[prompts/coordinator.md]] and [[SWARM_MAP.md]].*
+*When writing to conflicts.md, always append a '## Obsidian Backlinks' section linking back to [[prompts/coordinator]] and [[SWARM_MAP]].*

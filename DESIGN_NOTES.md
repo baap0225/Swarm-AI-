@@ -34,6 +34,6 @@
 - Animation-ready with transition variables
 
 ## Obsidian Backlinks
-- Author: [[prompts/designer.md|Designer Agent]]
-- System Hub: [[SWARM_MAP.md]]
-- Input Spec: [[architecture.md]]
+- Author: [[prompts/designer|Designer Agent]]
+- System Hub: [[SWARM_MAP]]
+- Input Spec: [[architecture]]

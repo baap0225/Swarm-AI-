@@ -259,9 +259,9 @@ You MUST use CSS Grid and Flexbox with a mobile-first approach. NO layout is acc
 TOKEN EFFICIENCY: Output only CSS and brief inline comments. Never write paragraph explanations inside code blocks. Summarize your design decisions in `DESIGN_NOTES.md` instead.
 
 ## Obsidian Backlinks
-- System Hub: [[SWARM_MAP.md]]
-- Input Spec: [[architecture.md]]
-- Output Spec: [[DESIGN_NOTES.md]]
-- Next Stage: [[prompts/developer.md|Developer Agent]]
+- System Hub: [[SWARM_MAP]]
+- Input Spec: [[architecture]]
+- Output Spec: [[DESIGN_NOTES]]
+- Next Stage: [[prompts/developer|Developer Agent]]
 
-*When writing to DESIGN_NOTES.md, always append a '## Obsidian Backlinks' section linking back to [[prompts/designer.md]] and [[SWARM_MAP.md]].*
+*When writing to DESIGN_NOTES.md, always append a '## Obsidian Backlinks' section linking back to [[prompts/designer]] and [[SWARM_MAP]].*

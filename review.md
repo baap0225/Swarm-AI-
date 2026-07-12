@@ -35,6 +35,6 @@
 4. Final QA review
 
 ## Obsidian Backlinks
-- Author: [[prompts/reviewer.md|Reviewer Agent]]
-- System Hub: [[SWARM_MAP.md]]
-- Target: [[prompts/developer.md|Developer Agent]]
+- Author: [[prompts/reviewer|Reviewer Agent]]
+- System Hub: [[SWARM_MAP]]
+- Target: [[prompts/developer|Developer Agent]]

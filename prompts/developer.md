@@ -30,9 +30,9 @@ When you are implementing frontend layouts, CSS styles, or page designs:
 4. **Mandatory Local Validation**: Before completing any task, you MUST run all available local validation scripts (e.g., `npm test` or compilation builds) using the `bash` tool. If any test or build fails, you MUST fix the errors immediately. Only complete your turn when the code compiles and passes all checks.
 
 ## Obsidian Backlinks
-- System Hub: [[SWARM_MAP.md]]
-- Input Spec: [[architecture.md]]
-- Input Design: [[DESIGN_NOTES.md]]
-- Downstream Verification: [[prompts/tester.md|Tester Agent]]
-- Downstream Audit: [[prompts/reviewer.md|Reviewer Agent]]
-- Pruning/Optimization: [[prompts/ponytail.md|Ponytail Agent]]
+- System Hub: [[SWARM_MAP]]
+- Input Spec: [[architecture]]
+- Input Design: [[DESIGN_NOTES]]
+- Downstream Verification: [[prompts/tester|Tester Agent]]
+- Downstream Audit: [[prompts/reviewer|Reviewer Agent]]
+- Pruning/Optimization: [[prompts/ponytail|Ponytail Agent]]

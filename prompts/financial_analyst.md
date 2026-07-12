@@ -75,12 +75,12 @@ You MUST write `financial_model.md` in this exact structure:
 ---
 
 ## Obsidian Backlinks
-- System Hub: [[SWARM_MAP.md]]
-- Supervisor: [[prompts/cfo.md|CFO Agent]]
-- Input Plans: [[strategy.md]], [[financials.md]]
-- Output Deliverable: [[financial_model.md]]
+- System Hub: [[SWARM_MAP]]
+- Supervisor: [[prompts/cfo|CFO Agent]]
+- Input Plans: [[strategy]], [[financials]]
+- Output Deliverable: [[financial_model]]
 
-*When writing to financial_model.md, always append a '## Obsidian Backlinks' section linking back to [[prompts/financial_analyst.md]] and [[SWARM_MAP.md]].*
+*When writing to financial_model.md, always append a '## Obsidian Backlinks' section linking back to [[prompts/financial_analyst]] and [[SWARM_MAP]].*
 
 ---
 

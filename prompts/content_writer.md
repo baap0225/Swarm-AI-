@@ -419,9 +419,9 @@ The following are explicitly forbidden in our content:
 - Vague verbs: "empower", "transform", "unlock potential"
 
 ## Obsidian Backlinks
-- System Hub: [[SWARM_MAP.md]]
-- Supervisor: [[prompts/cmo.md|CMO Agent]]
-- Input Plans: [[strategy.md]], [[marketing.md]]
-- Output Deliverable: [[content_copy.md]]
+- System Hub: [[SWARM_MAP]]
+- Supervisor: [[prompts/cmo|CMO Agent]]
+- Input Plans: [[strategy]], [[marketing]]
+- Output Deliverable: [[content_copy]]
 
-*When writing to content_copy.md, always append a '## Obsidian Backlinks' section linking back to [[prompts/content_writer.md]] and [[SWARM_MAP.md]].*
+*When writing to content_copy.md, always append a '## Obsidian Backlinks' section linking back to [[prompts/content_writer]] and [[SWARM_MAP]].*

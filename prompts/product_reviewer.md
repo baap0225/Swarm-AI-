@@ -82,8 +82,8 @@ You MUST write `product_review.md` in this exact structure:
 ```
 
 ## Obsidian Backlinks
-- System Hub: [[SWARM_MAP.md]]
-- Inputs Audited: [[strategy.md]], [[financials.md]], [[marketing.md]], [[operations.md]], [[financial_model.md]], [[content_design.md]], [[content_copy.md]], [[weekly_plan.md]]
-- Output Deliverable: [[product_review.md]]
+- System Hub: [[SWARM_MAP]]
+- Inputs Audited: [[strategy]], [[financials]], [[marketing]], [[operations]], [[financial_model]], [[content_design]], [[content_copy]], [[weekly_plan]]
+- Output Deliverable: [[product_review]]
 
-*When writing to product_review.md, always append a '## Obsidian Backlinks' section linking back to [[prompts/product_reviewer.md]] and [[SWARM_MAP.md]].*
+*When writing to product_review.md, always append a '## Obsidian Backlinks' section linking back to [[prompts/product_reviewer]] and [[SWARM_MAP]].*

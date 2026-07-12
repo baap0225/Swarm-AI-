@@ -13,5 +13,5 @@ Provide a clean output of the modified files.
 At the end of your run, return a '## Removed for necessity' note listing what was cut and why, for the user to review.
 
 ## Obsidian Backlinks
-- System Hub: [[SWARM_MAP.md]]
-- Optimizer Target: [[prompts/developer.md|Developer Agent]]
+- System Hub: [[SWARM_MAP]]
+- Optimizer Target: [[prompts/developer|Developer Agent]]

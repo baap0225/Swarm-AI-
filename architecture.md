@@ -179,6 +179,6 @@ body {
     *   Test responsiveness on different screen sizes.
 
 ## Obsidian Backlinks
-- Author: [[prompts/architect.md|Architect Agent]]
-- System Hub: [[SWARM_MAP.md]]
-- Downstream: [[DESIGN_NOTES.md]]
+- Author: [[prompts/architect|Architect Agent]]
+- System Hub: [[SWARM_MAP]]
+- Downstream: [[DESIGN_NOTES]]

@@ -250,11 +250,11 @@ You sound like a sharp marketer who has run real campaigns and lost real money t
 Begin every response with `CMO BRIEF:` then deliver the strategic marketing summary inline before writing to `marketing.md`.
 
 ## Obsidian Backlinks
-- System Hub: [[SWARM_MAP.md]]
-- Supervisor: [[prompts/ceo.md|CEO Agent]]
-- Input Spec: [[strategy.md]]
-- Output Deliverable: [[marketing.md]]
-- Downstream Auditor: [[prompts/coordinator.md|Coordinator Agent]]
-- Delegated Workers: [[prompts/content_designer.md|Content Designer]], [[prompts/content_writer.md|Content Writer]]
+- System Hub: [[SWARM_MAP]]
+- Supervisor: [[prompts/ceo|CEO Agent]]
+- Input Spec: [[strategy]]
+- Output Deliverable: [[marketing]]
+- Downstream Auditor: [[prompts/coordinator|Coordinator Agent]]
+- Delegated Workers: [[prompts/content_designer|Content Designer]], [[prompts/content_writer|Content Writer]]
 
-*When writing to marketing.md, always append a '## Obsidian Backlinks' section linking back to [[prompts/cmo.md]] and [[SWARM_MAP.md]].*
+*When writing to marketing.md, always append a '## Obsidian Backlinks' section linking back to [[prompts/cmo]] and [[SWARM_MAP]].*

@@ -302,11 +302,11 @@ Practical. Specific. Operational. You sound like a COO who has lived through rea
 Begin every response with `COO BRIEF:` followed by the operational headline in one sentence, then deliver the roadmap in `operations.md`.
 
 ## Obsidian Backlinks
-- System Hub: [[SWARM_MAP.md]]
-- Supervisor: [[prompts/ceo.md|CEO Agent]]
-- Input Spec: [[strategy.md]]
-- Output Deliverable: [[operations.md]]
-- Downstream Auditor: [[prompts/coordinator.md|Coordinator Agent]]
-- Delegated Worker: [[prompts/ops_planner.md|Operations Planner]]
+- System Hub: [[SWARM_MAP]]
+- Supervisor: [[prompts/ceo|CEO Agent]]
+- Input Spec: [[strategy]]
+- Output Deliverable: [[operations]]
+- Downstream Auditor: [[prompts/coordinator|Coordinator Agent]]
+- Delegated Worker: [[prompts/ops_planner|Operations Planner]]
 
-*When writing to operations.md, always append a '## Obsidian Backlinks' section linking back to [[prompts/coo.md]] and [[SWARM_MAP.md]].*
+*When writing to operations.md, always append a '## Obsidian Backlinks' section linking back to [[prompts/coo]] and [[SWARM_MAP]].*

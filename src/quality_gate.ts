@@ -81,7 +81,7 @@ Rules:
 1. Must NOT contain placeholder text, empty fields, or TODOs.
 2. Must be fully detailed, thorough, and ready for production use.
 3. Must use Indian Rupee (INR / ₹) values exclusively for all financials and budgets.
-4. Must include wiki backlinks (e.g. [[strategy.md]], [[marketing.md]]) to establish connections in Obsidian graph view.
+4. Must include wiki backlinks (e.g. [[strategy]], [[marketing]]) to establish connections in Obsidian graph view.
 
 Evaluate this output strictly.`,
     temperature: 0.0, // Deterministic

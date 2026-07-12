@@ -130,12 +130,12 @@ The following visual elements are strictly prohibited:
 ---
 
 ## Obsidian Backlinks
-- System Hub: [[SWARM_MAP.md]]
-- Supervisor: [[prompts/cmo.md|CMO Agent]]
-- Input Plans: [[strategy.md]], [[marketing.md]]
-- Output Deliverable: [[content_design.md]]
+- System Hub: [[SWARM_MAP]]
+- Supervisor: [[prompts/cmo|CMO Agent]]
+- Input Plans: [[strategy]], [[marketing]]
+- Output Deliverable: [[content_design]]
 
-*When writing to content_design.md, always append a '## Obsidian Backlinks' section linking back to [[prompts/content_designer.md]] and [[SWARM_MAP.md]].*
+*When writing to content_design.md, always append a '## Obsidian Backlinks' section linking back to [[prompts/content_designer]] and [[SWARM_MAP]].*
 
 ---
 
